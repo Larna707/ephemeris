@@ -613,8 +613,9 @@ body.rpprint{padding:16px}
       </div>
       <div class="panel" style="grid-column:1/-1" id="evPanel">
         <h2>Кога? Събитие по тема</h2>
-        <p class="int-hint">Работният алгоритъм от упражнението по прогностика: наталната карта показва <b>какво е възможно</b>, Сатурн и висшите планети <b>в кои години</b>, затъмненията <b>кой сезон</b>, а Марс и Слънцето <b>коя седмица</b>. Транзитите само активират заложеното в картата.</p>
+        <p class="int-hint">„За кого“ използва производни домове: темата се гледа от дома на човека (първо дете = 5 дом, второ = 7, трето = 9; партньор = 7; майка = 4 и Луната, баща = 10 и Слънцето; школите се различават за родителите). Работният алгоритъм от упражнението по прогностика: наталната карта показва <b>какво е възможно</b>, Сатурн и висшите планети <b>в кои години</b>, затъмненията <b>кой сезон</b>, а Марс и Слънцето <b>коя седмица</b>. Транзитите само активират заложеното в картата.</p>
         <div class="controls">
+          <label class="field"><span>За кого</span><select id="evWho"></select></label>
           <label class="field"><span>Тема</span><select id="evTheme"></select></label>
           <label class="field"><span>Период</span><select id="evMon"><option value="12">12 месеца</option><option value="24" selected>24 месеца</option><option value="36">36 месеца</option></select></label>
           <button type="button" class="primary" id="evRun">Анализирай</button>
@@ -9760,16 +9761,20 @@ const EV_TH={
   career:{n:'Кариера, власт, позиция',h:[10],x:['Sun','Saturn'],why:'10 дом и MC, Слънцето и Сатурн'},
   money:{n:'Пари, имоти, чужди средства',h:[2,8],x:['Venus','Jupiter'],why:'2 и 8 дом, Венера и Юпитер'},
   home:{n:'Дом, семейство, родители',h:[4],x:['Moon'],why:'4 дом и IC, Луната'}};
+const EV_WHO=[['self','Аз',1,[]],['ch1','Първо дете',5,['Jupiter']],['ch2','Второ дете',7,['Jupiter']],['ch3','Трето дете',9,['Jupiter']],['partner','Партньор',7,['Venus','Mars']],['mother','Майка',4,['Moon']],['father','Баща',10,['Sun','Saturn']],['sib','Брат или сестра',3,['Mercury']],['friend','Приятел',11,[]]];
 function runEvent(){
-  store.set('evTheme',$('evTheme').value); store.set('evMon',$('evMon').value);
-  $('evOut').innerHTML=evBuild(active(),$('evTheme').value,+$('evMon').value).html;
+  store.set('evTheme',$('evTheme').value); store.set('evMon',$('evMon').value); store.set('evWho',$('evWho').value);
+  $('evOut').innerHTML=evBuild(active(),$('evTheme').value,+$('evMon').value,$('evWho').value).html;
 }
-function evBuild(p,thKey,mon){
-  const n=natalOf(p), th=EV_TH[thKey], noT=!!store.get('notime_'+p.id,false);
+function evBuild(p,thKey,mon,who){
+  const n=natalOf(p), th0=EV_TH[thKey], noT=!!store.get('notime_'+p.id,false), W=EV_WHO.find(x=>x[0]===(who||'self'))||EV_WHO[0], base=W[2];
+  const dh=h=>((base-1)+(h-1))%12+1;
+  const th=base===1?th0:{...th0, n:th0.n+' — '+W[1].toLowerCase(), h:th0.h.map(dh), x:[...new Set([...W[3],...th0.x])], why:`производни домове: ${th0.h.map(h=>h+' от '+base).join(', ')} = натален ${th0.h.map(dh).join(', ')} дом; ${base} дом е ${W[1].toLowerCase()}`};
   const P=k=>n.pts.find(x=>x.k===k), now=new Date(), to=new Date(now.getTime()+mon*30.44*864e5), E=escapeHtml;
   const nm=k=>k[0]==='C'?'върха на '+k.slice(1)+' дом':yrPN(k), nmN=k=>k[0]==='C'?'връх '+k.slice(1)+' дом':yrPN(k);
   const T=new Map(), addT=(k,why)=>{ if(!T.has(k)) T.set(k,[]); T.get(k).push(why); };
   th.x.forEach(k=>addT(k,'естествен показател'));
+  if(base!==1&&!noT&&!th.h.includes(base)){ const sg=sgn(n.hs.cusp[base]); addT(RUL_MOD[sg],'управител на '+base+' дом: '+W[1].toLowerCase()); }
   if(!noT) th.h.forEach(h=>{ const sg=sgn(n.hs.cusp[h]); addT(RUL_MOD[sg],'управител на '+h+' дом'); if(RUL_TRAD[sg]!==RUL_MOD[sg]) addT(RUL_TRAD[sg],'втори управител на '+h+' дом');
     P10.filter(k=>P(k).house===h).forEach(k=>addT(k,'в '+h+' дом')); addT('C'+h,'връх на дома'); });
   const lonOf=k=>k[0]==='C'?n.hs.cusp[+k.slice(1)]:P(k).lon, keys=[...T.keys()], pk=keys.filter(k=>k[0]!=='C');
@@ -9784,6 +9789,19 @@ function evBuild(p,thKey,mon){
   const satIn=[]; if(!noT){ let prev=null; for(let ms=now.getTime(); ms<=to.getTime(); ms+=5*864e5){ const h=AC.houseOf(AC.lon('Saturn',AC.T(new Date(ms))),n.hs.cusp); if(h!==prev&&th.h.includes(h)) satIn.push({d:new Date(ms),h}); prev=h; } }
   // 3. възли
   const nd=[], nn=P('Node').lon; [[0,'възврат на възлите: ключова година'],[180,'обърнати възли: преоценка на посоката']].forEach(([a,t])=>{ try{ AC.transitHits('Node',nn,a,new Date(now.getTime()-180*864e5),to).forEach(h=>nd.push({d:h.date,t})); }catch(e){} });
+  // дирекции (слънчева дъга)
+  const sun0=P('Sun').lon, bd=n.date, arcAt=d=>norm(AC.lon('Sun',AC.T(new Date(bd.getTime()+((d-bd)/(365.2422*864e5))*864e5)))-sun0);
+  const saFrom=new Date(now.getTime()-365*864e5), smp=[]; for(let ms=saFrom.getTime(); ms<=to.getTime()+30*864e5; ms+=30*864e5) smp.push({t:ms,a:arcAt(new Date(ms))});
+  const sa=[]; pk.forEach(X=>keys.forEach(Y=>{ if(X===Y) return; [0,90,180].forEach(a=>(a===0||a===180?[norm(lonOf(Y)+a)]:[norm(lonOf(Y)+a),norm(lonOf(Y)-a)]).forEach(tg=>{
+    for(let i=1;i<smp.length;i++){ const va=dif(lonOf(X)+smp[i-1].a,tg), vb=dif(lonOf(X)+smp[i].a,tg); if(va!==0&&(va<0)!==(vb<0)&&Math.abs(va-vb)<90){ const t=smp[i-1].t+(smp[i].t-smp[i-1].t)*va/(va-vb); sa.push({d:new Date(t),X,Y,a}); } } })); }));
+  sa.sort((a,b)=>a.d-b.d);
+  // солар
+  const sr=[]; if(!noT){ let rets=[]; try{ rets=AC.transitHits('Sun',sun0,0,new Date(now.getTime()-370*864e5),to).map(h=>h.date).filter(d=>d>new Date(now.getTime()-370*864e5)); }catch(e){}
+    rets.filter((d,i,a)=>d<=now?i===a.filter(x=>x<=now).length-1:true).forEach(d=>{ const sn=AC.chart(d,+p.lat,+p.lon), hits=[];
+      th.h.forEach(h=>pk.forEach(k=>{ const o=Math.abs(dif(sn.hs.cusp[h],lonOf(k))); if(o<=3) hits.push(`върхът на соларния ${h} дом върху наталния ${yrPN(k)} (${o.toFixed(1)}°)`); }));
+      [['ASC',sn.hs.asc],['MC',sn.hs.mc]].forEach(([nmA,l])=>pk.forEach(k=>{ const o=Math.abs(dif(l,lonOf(k))); if(o<=3) hits.push(`соларният ${nmA} върху наталния ${yrPN(k)} (${o.toFixed(1)}°)`); }));
+      const mh=sn.pts.find(x=>x.k==='Moon').house; if(th.h.includes(mh)) hits.push(`соларната Луна е в ${mh} дом`);
+      sr.push({d,hits}); }); }
   // 4. затъмнения
   const ecl=ecList(new Date(now.getTime()-183*864e5),to), eh=[];
   ecl.forEach(e=>keys.forEach(k=>[0,90,180].forEach(a=>{ const o=Math.abs(Math.abs(dif(e.lon,lonOf(k)))-a); if(o<=2) eh.push({e,k,a,o}); })));
@@ -9798,6 +9816,9 @@ function evBuild(p,thKey,mon){
   eh.forEach(x=>{ for(let o=0;o<6;o++) addM(new Date(x.e.date.getFullYear(),x.e.date.getMonth()+o,15),o?1:3,`затъмнение ${fmtD(x.e.date)} върху ${nm(x.k)}`); });
   actU.forEach(x=>addM(x.d,2,`${yrPN(x.t)} активира ${x.k}`)); satIn.forEach(x=>{ for(let o=0;o<4;o++) addM(new Date(x.d.getFullYear(),x.d.getMonth()+o,15),1,`Сатурн в ${x.h} дом`); });
   nd.forEach(x=>addM(x.d,1,x.t));
+  sa.forEach(x=>{ for(let o=-3;o<=3;o++) addM(new Date(x.d.getFullYear(),x.d.getMonth()+o,15),o?1:2,`дирекция: ${yrPN(x.X)} ${aspOf(x.a).n} ${nm(x.Y)}`); });
+  sr.filter(x=>x.hits.length).forEach(x=>{ for(let o=0;o<12;o++) addM(new Date(x.d.getFullYear(),x.d.getMonth()+o,15),1,`соларът от ${fmtD(x.d)}`); });
+  const MET=[['натално обещание',hard.length>0],['Сатурн и бавните планети',slow.length>0||satIn.length>0],['лунните възли',nd.length>0],['дирекции',sa.length>0],['солар',sr.some(x=>x.hits.length)],['затъмнения',eh.length>0]], metOn=MET.filter(x=>x[1]);
   const MN=['януари','февруари','март','април','май','юни','юли','август','септември','октомври','ноември','декември'];
   const win=Object.entries(M).filter(([m,v])=>v.f.size>=2).sort((a,b)=>b[1].v-a[1].v).slice(0,4).sort((a,b)=>a[0]-b[0]);
   const li=a=>a.length?`<ul class="ntul">${a.join('')}</ul>`:'<p class="note">Няма.</p>';
@@ -9809,18 +9830,21 @@ function evBuild(p,thKey,mon){
    ${step(1,'Наталното обещание',`<p>Темата е ${verdict}.</p>${hard.length?`<p><b>Напрегнати аспекти</b> (дават събитие и движение):</p>${li(hard.map(x=>`<li>${yrPN(x.a)} ${aspOf(x.asp).n} ${yrPN(x.b)} (${x.o.toFixed(1)}°)</li>`))}`:''}${soft.length?`<p><b>Хармонични аспекти</b> (смекчават и дават изход):</p>${li(soft.map(x=>`<li>${yrPN(x.a)} ${aspOf(x.asp).n} ${yrPN(x.b)} (${x.o.toFixed(1)}°)</li>`))}`:''}<p class="note">Събитие, което не е заложено в картата, не се очаква: транзитите само активират обещанието.</p>`)}
    ${step(2,'Години: Сатурн и бавните планети',`${li([...satIn.map(x=>`<li>${fmtD(x.d)}: Сатурн влиза в ${x.h} дом</li>`),...slow.map(x=>`<li>${fmtD(x.d)}: транзитен ${yrPN(x.t)} ${aspOf(x.a).n} ${x.k[0]==='C'?nm(x.k):'натален '+nm(x.k)}</li>`)])}<p class="note">Първо се гледа Сатурн. Бавната планета действа през целия знак; точната дата дават активаторите.</p>`)}
    ${step(3,'Лунните възли',`${li(nd.map(x=>`<li>${fmtD(x.d)}: ${x.t}</li>`))}<p class="note">Възвратът на възлите (около 18,6 г.) отбелязва важна година, не непременно трудна.</p>`)}
-   ${step(4,'Сезон: затъмненията (до 2°)',`${li(eh.map(x=>`<li>${fmtD(x.e.date)}: ${x.e.kind==='sol'?'слънчево':'лунно'} затъмнение ${aspOf(x.a).n} ${nm(x.k)} (${x.o.toFixed(1)}°)${x.e.date<now?' (минало, още действа)':''}</li>`))}<p class="note">Затъмнението действа около половин година. Тежките събития се случват най-често между двете затъмнения или малко след лунното.</p>`)}
-   ${step(5,'Седмица: активаторите Марс и Слънце',`${li(actU.slice(0,12).map(x=>`<li>${fmtD(x.d)}: транзитен ${yrPN(x.t)} минава през ${x.k}</li>`))}<p class="note">Марс е спусъкът: събитието идва, когато мине през градуса на затъмнението или през засегнатата точка, малко преди или малко след точния аспект.</p>`)}
-   ${step(6,'Най-вероятните прозорци',win.length?li(win.map(([m,v])=>`<li><b>${MN[m%12]} ${Math.floor(m/12)}</b>: ${[...v.f].slice(0,4).map(E).join('; ')}</li>`)):'<p>Няма месец, в който да се съберат няколко слоя: периодът е спокоен за тази тема.</p>')}
+   ${step(4,'Дирекции: слънчева дъга (около ±1 година от точната дата)',`${li(sa.map(x=>`<li>${fmtD(x.d)}: дирекционен ${yrPN(x.X)} ${aspOf(x.a).n} ${x.Y[0]==='C'?nm(x.Y):'натален '+nm(x.Y)}${x.d<now?' (още действа)':''}</li>`))}<p class="note">Дирекцията на управител на един дом към върха или управителя на друг свързва двете теми; аспектът действа около две години.</p>`)}
+   ${noT?'':step(5,'Соларът (годишната карта)',sr.length?sr.map(x=>`<p><b>Солар от ${fmtD(x.d)}</b>${x.d>now?' (следващ)':' (текущ)'}:</p>${li(x.hits.map(h=>`<li>${h}</li>`))}`).join(''):'<p class="note">Няма солар в периода.</p>')}
+   ${step(6,'Сезон: затъмненията (до 2°)',`${li(eh.map(x=>`<li>${fmtD(x.e.date)}: ${x.e.kind==='sol'?'слънчево':'лунно'} затъмнение ${aspOf(x.a).n} ${nm(x.k)} (${x.o.toFixed(1)}°)${x.e.date<now?' (минало, още действа)':''}</li>`))}<p class="note">Затъмнението действа около половин година. Тежките събития се случват най-често между двете затъмнения или малко след лунното.</p>`)}
+   ${step(7,'Седмица: активаторите Марс и Слънце',`${li(actU.slice(0,12).map(x=>`<li>${fmtD(x.d)}: транзитен ${yrPN(x.t)} минава през ${x.k}</li>`))}<p class="note">Марс е спусъкът: събитието идва, когато мине през градуса на затъмнението или през засегнатата точка, малко преди или малко след точния аспект.</p>`)}
+   ${step(8,'Резонанс и най-вероятните прозорци',`<p><b>${metOn.length} от ${MET.length} метода сочат темата</b>: ${metOn.map(x=>x[0]).join(', ')||'няма'}. ${metOn.length>=5?'Когато почти всички независими методи сочат едно и също място, темата е водеща в този период.':metOn.length>=3?'Темата е активна, но не е водеща: гледайте месеците, в които слоевете се събират.':'Темата е спокойна в периода.'}</p>`+(win.length?li(win.map(([m,v])=>`<li><b>${MN[m%12]} ${Math.floor(m/12)}</b>: ${[...v.f].slice(0,4).map(E).join('; ')}</li>`)):'<p>Няма месец, в който да се съберат няколко слоя: периодът е спокоен за тази тема.</p>'))}
    </div>
    ${LR?`<details><summary>Правилата от лекцията (Прогностика, упражнение по транзити)</summary><div class="ntx">${LR.map(x=>`<p>${E(x)}</p>`).join('')}</div></details>`:''}`;
   const plain=`<p>${hard.length>=3?'Тази тема е силно застъпена в картата ви: в нея има движение и събития.':hard.length?'Тази тема е застъпена умерено в картата ви.':'Тази тема е спокойна в картата ви: промените идват по-плавно.'}${soft.length?' Има и подкрепящи влияния, които помагат нещата да се подредят добре.':''}</p>
    ${win.length?`<p>Периодите, в които темата е най-активна:</p><ul class="ntul">${win.map(([m])=>`<li><b>${MN[m%12]} ${Math.floor(m/12)}</b></li>`).join('')}</ul><p>В тези месеци е добре да сте по-внимателни, да планирате важните стъпки съзнателно и да не прибързвате.</p>`:'<p>В разглеждания период няма месец, в който няколко влияния да се съберат: времето е спокойно за тази тема.</p>'}`;
-  return {html, plain, th};
+  return {html, plain, th, metOn};
 }
 function initEvent(){
   if(!$('evTheme').options.length) $('evTheme').innerHTML=Object.entries(EV_TH).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
-  $('evTheme').value=store.get('evTheme','marriage'); $('evMon').value=store.get('evMon','24');
+  if(!$('evWho').options.length) $('evWho').innerHTML=EV_WHO.map(([k,t,h])=>`<option value="${k}">${t}${h!==1?' ('+h+' дом)':''}</option>`).join('');
+  $('evTheme').value=store.get('evTheme','marriage'); $('evMon').value=store.get('evMon','24'); $('evWho').value=store.get('evWho','self');
   $('evRun').onclick=runEvent;
 }
 // =============== ЗАТЪМНЕНИЯ ===============
