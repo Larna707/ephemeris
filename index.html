@@ -9159,6 +9159,19 @@ function ruCtx(n){
   return {P,csg,ru,ruT,inH,icp,rules,asp};
 }
 const ruArea=h=>KW.houses[h-1].area[0];
+function ruChains(f,title,desc,mut){
+  const nx={}; P10.forEach(k=>nx[k]=f(k));
+  const inCyc=new Set(), cycles=[];
+  P10.forEach(k=>{ const seen=[]; let x=k; while(!seen.includes(x)){ seen.push(x); x=nx[x]; } const c=seen.slice(seen.indexOf(x)); const key=[...c].sort().join(); if(!cycles.some(z=>[...z].sort().join()===key)){ cycles.push(c); c.forEach(y=>inCyc.add(y)); } });
+  const tgt=new Set(Object.values(nx)), leaves=P10.filter(k=>!tgt.has(k));
+  const path=k=>{ const p=[k]; let x=nx[k]; while(!inCyc.has(p[p.length-1])){ p.push(x); x=nx[x]; } return p; };
+  const done=new Set(), rows=[];
+  leaves.map(path).sort((a,b)=>b.length-a.length).forEach(p=>{ const fresh=p.filter(x=>!done.has(x)); if(!fresh.length) return; const cut=p.slice(0,p.findIndex(x=>done.has(x))+1||p.length); rows.push((cut.length?cut:p)); p.forEach(x=>done.add(x)); });
+  const cyc=cycles.map(c=>c.length===1?`<b>${yrPN(c[0])}</b> (в собствен знак: краен диспозитор)`:`<b>${c.map(yrPN).join(' → ')} → ${yrPN(c[0])}</b> (затворен кръг${c.length===2?', '+mut:''})`);
+  return `<h4 style="margin:14px 0 4px">${title}</h4><p class="note">${desc}</p>
+    <p>Край на веригата: ${cyc.join('; ')}.</p>
+    <ul class="ntul">${rows.map(p=>`<li>${p.map(yrPN).join(' → ')}</li>`).join('')}</ul>`;
+}
 function runRulers(){
   const p=active(), n=natalOf(p), C=ruCtx(n), H=[];
   $('ruHead').textContent=`Управители и домове: ${p.name}`;
@@ -9197,7 +9210,9 @@ function runRulers(){
   const recs=[]; P10.forEach((a,i)=>P10.slice(i+1).forEach(b=>{ const sa=sgn(C.P(a).lon), sb=sgn(C.P(b).lon); if((RUL_MOD[sa]===b||RUL_TRAD[sa]===b)&&(RUL_MOD[sb]===a||RUL_TRAD[sb]===a)) recs.push([a,b]); }));
   const cnt=P10.map(k=>({k,n:P10.filter(x=>x!==k&&RUL_MOD[sgn(C.P(x).lon)]===k).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n);
   H.push(card('4','Рецепции и диспозитори','Кой на кого е „домакин“ (А. Оукън).',`<ul class="ntul">${recs.length?recs.map(([a,b])=>`<li><b>Взаимна рецепция ${yrPN(a)} и ${yrPN(b)}</b>: всяка е в знака на другата. Двете функции си помагат и могат да „разменят местата“ си; домовете им (${C.P(a).house} и ${C.P(b).house}) са свързани.</li>`).join(''):'<li>Няма взаимни рецепции.</li>'}
-    <li><b>Най-много „гости“ приема</b>: ${cnt.slice(0,3).map(x=>`${yrPN(x.k)} (${x.n})`).join(', ')}. Тези планети са диспозитори на много други: състоянието им се отразява на цялата карта.</li></ul>`,
+    <li><b>Най-много „гости“ приема</b>: ${cnt.slice(0,3).map(x=>`${yrPN(x.k)} (${x.n})`).join(', ')}. Тези планети са диспозитори на много други: състоянието им се отразява на цялата карта.</li></ul>
+    ${ruChains(k=>RUL_MOD[sgn(C.P(k).lon)],'Верига на диспозицията','Всяка планета „отчита“ на управителя на знака, в който се намира (съвременни управители). Веригите завършват в краен диспозитор (планета в собствен знак) или в затворен кръг: това е „централата“ на картата, през която минава енергията на всички останали.','взаимна рецепция')}
+    ${ruChains(k=>RUL_MOD[(sgn(C.P(k).lon)+6)%12],'Верига на изгнанието','Същата логика, но всяка планета сочи към управителя на противоположния знак, тоест към планетата, която би била в изгнание там. По-рядко използвана техника: показва към коя функция се пренася напрежението; тълкувайте я като допълнение към веригата на диспозицията.','взаимно изгнание')}`,
     ''));
   // 5. Производни домове
   const sel=store.get('ruDer','7');
