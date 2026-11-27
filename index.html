@@ -249,6 +249,19 @@ th{background:var(--panel)}
 .kanum{background:linear-gradient(135deg,#5b3fa8,#d0603a)}
 .evnum{background:linear-gradient(135deg,#a2391f,#2e3080)}
 .chinum{background:linear-gradient(135deg,#1f5b52,#c08a2c)}
+
+.hero{position:relative;display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr);gap:22px;align-items:center;padding:22px 26px;margin:0 0 16px;border-radius:18px;color:#f3ecdc;overflow:hidden;background:radial-gradient(120% 140% at 15% 20%,var(--h2,#2b2f63) 0%,var(--h1,#0d1030) 55%,#07081a 100%);box-shadow:0 10px 30px rgba(10,12,40,.25)}
+.hero svg.hsky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.9}
+.hero .hart{position:relative;width:100%;max-width:220px;aspect-ratio:1;justify-self:center}
+.hero .hart svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 18px var(--hg,rgba(243,230,196,.35)))}
+.hero .htx{position:relative}
+.hero .hk{font-size:12px;letter-spacing:.04em;color:var(--hc,#e2bd6a);margin:0 0 4px}
+.hero h2.ht{font-family:var(--f-display);font-size:clamp(28px,3.6vw,40px);line-height:1.05;margin:0 0 8px;color:#fff6e4;font-weight:500}
+.hero .hm{font-family:var(--f-display);font-style:italic;font-size:clamp(17px,1.8vw,20px);margin:0 0 10px;color:#efe3c6;max-width:60ch}
+.hero .hs{font-size:13.5px;color:#cfd2ee;margin:0;max-width:70ch}
+.hero .hs b{color:#fff6e4;font-weight:600}
+@media(max-width:600px){.hero{grid-template-columns:1fr;padding:18px 16px;text-align:left}.hero .hart{max-width:150px}}
+@media(prefers-reduced-motion:no-preference){.hero .spin{transform-origin:100px 100px;animation:hspin 90s linear infinite}@keyframes hspin{to{transform:rotate(360deg)}}}
 .lilnum{background:linear-gradient(135deg,#1d1236,#7a2a5a)}
 .rpnum{background:linear-gradient(135deg,#2e3080,#a2762a)}
 .rpsecs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 14px;margin:6px 0 12px}
@@ -8316,6 +8329,7 @@ function render(){
   else if (tab==='sky') runSky();
   else if (tab==='cyc') { INTX.runCyc(); runDoynov(); if(!shInit) initSatHist(); else runSatHist(); }
   else if (tab==='jr') INTX.renderJr();
+  try{ heroInit(); }catch(e){}
   try{ rpTabSum(tab); }catch(e){}
 }
 
@@ -9723,7 +9737,7 @@ async function rpClone(id){
   if(id==='tr'&&$('trRun')&&$('trRun').onclick){ try{ await $('trRun').onclick(); }catch(e){} }
   const src=$('tab-'+id); if(!src) return '';
   const c=src.cloneNode(true); c.hidden=false;
-  c.querySelectorAll('#profForm,#grpPanel,#syncPanel,[hidden],.rptabsum').forEach(e=>e.remove());
+  c.querySelectorAll('#profForm,#grpPanel,#syncPanel,[hidden],.rptabsum,.hero').forEach(e=>e.remove());
   c.querySelectorAll('.panel').forEach(e=>{ const h=e.querySelector('h2'); if(h&&/Резервно копие|Синхронизация/.test(h.textContent)) e.remove(); });
   c.querySelectorAll('button,input,select,textarea,form,.controls,label.field,.int-hint,script').forEach(e=>e.remove());
   c.querySelectorAll('[id]').forEach(e=>{ if(!e.closest('svg')) e.removeAttribute('id'); });
@@ -9758,7 +9772,7 @@ function rpTabSum(t){
   const sec=$('tab-'+t); if(!sec) return; sec.querySelectorAll('.rptabsum').forEach(e=>e.remove());
   let F; try{ const p=active(), k=JSON.stringify(p)+isoDay(new Date())+store.get('notime_'+p.id,false); if(RP_FC.k!==k){ RP_FC={k,F:rpFacts(p,null)}; } F=RP_FC.F; }catch(e){ return; }
   const h=rpSecSum(t,F); if(!h) return;
-  const anchor=t==='chart'?$('chHead'):sec.querySelector('h2'); if(!anchor) return;
+  const anchor=t==='chart'?$('chHead'):sec.querySelector('h2:not(.ht)'); if(!anchor) return;
   const d=document.createElement('div'); d.className='rptabsum'; d.innerHTML=h; anchor.insertAdjacentElement('afterend',d);
 }
 function rpDocHtml(){
@@ -10080,6 +10094,42 @@ function runChiron(){
     <p>Раната на Хирон не изчезва и не е нужно да изчезне. Тя става мястото, от което разбираш другите най-добре.</p>
     ${KBC&&KBC.greene?det('Лиз Грийн: „Митът на индивидуалното пътешествие“ (откъс)',par([KBC.greene])):''}`,'Каква болка от миналото днес ми помага да разбирам другите?'));
   $('chiOut').innerHTML=H.join('');
+}
+
+// =============== ГЕРОИ НА РАЗДЕЛИТЕ ===============
+const HERO_STARS=(()=>{ let x=7,o=''; for(let i=0;i<70;i++){ x=(x*9301+49297)%233280; const a=x/233280; x=(x*9301+49297)%233280; const b=x/233280; x=(x*9301+49297)%233280; const r=x/233280; o+=`<circle cx="${(a*100).toFixed(1)}%" cy="${(b*100).toFixed(1)}%" r="${(0.4+r*1.3).toFixed(2)}" fill="#f3e6c4" opacity="${(0.25+r*0.6).toFixed(2)}"/>`; } return o; })();
+const HERO_RING=(c)=>`<g class="spin"><circle cx="100" cy="100" r="92" fill="none" stroke="${c}" stroke-opacity=".35" stroke-width=".8" stroke-dasharray="2 5"/>${[...Array(12)].map((_,i)=>{ const a=i*Math.PI/6; return `<line x1="${100+86*Math.cos(a)}" y1="${100+86*Math.sin(a)}" x2="${100+92*Math.cos(a)}" y2="${100+92*Math.sin(a)}" stroke="${c}" stroke-opacity=".6" stroke-width="1.2"/>`; }).join('')}</g><circle cx="100" cy="100" r="74" fill="none" stroke="${c}" stroke-opacity=".25" stroke-width="1"/>`;
+const HEROES={
+  lil:{h1:'#12081f',h2:'#4a1a45',hc:'#e9a3c9',hg:'rgba(233,163,201,.45)',k:'Черна Луна · апогеят на лунната орбита',t:'Черната Луна (Лилит)',m:'Сянката, която не иска разрешение, и силата, която се крие в нея.',
+    s:'<b>Символ ⚸:</b> полумесец над кръст. Луната (чувствата, инстинктът) стои над кръста на материята: желание, което не се подчинява на правилата на света. В мита Лилит е първата жена, която отказва да бъде под Адам и напуска рая.',
+    art:c=>`${HERO_RING(c)}<circle cx="100" cy="88" r="44" fill="#07040d" stroke="${c}" stroke-opacity=".5"/><path d="M118 52a40 40 0 1 0 0 72a32 32 0 1 1 0-72z" fill="${c}" opacity=".95"/><path d="M100 128v42M82 150h36" stroke="${c}" stroke-width="7" stroke-linecap="round"/>`},
+  chi:{h1:'#0b1f1c',h2:'#1f5b52',hc:'#e6c27a',hg:'rgba(230,194,122,.45)',k:'Хирон · кентавърът между Сатурн и Уран',t:'Хирон: раненият лечител',m:'Раната, която не изчезва, а се превръща в умение да лекуваш другите.',
+    s:'<b>Символ ⚷:</b> ключ: буквата K над кръг. К е от името на откривателя му Чарлз Коуал (1977), а формата на ключ се чете като ключа към лечението; кръгът е духът. Орбитата му е мост между Сатурн (границата) и Уран (пробуждането).',
+    art:c=>`${HERO_RING(c)}<circle cx="100" cy="142" r="20" fill="none" stroke="${c}" stroke-width="7"/><path d="M100 122V44M100 84l30-34M100 84l30 32" stroke="${c}" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M60 150q-22-40 6-86" fill="none" stroke="${c}" stroke-opacity=".55" stroke-width="2.5"/><path d="M58 70l8-8 4 11" fill="none" stroke="${c}" stroke-opacity=".55" stroke-width="2.5"/>`},
+  karma:{h1:'#140d26',h2:'#3a2a6e',hc:'#c9b2ff',hg:'rgba(201,178,255,.45)',k:'Кармична астрология · Плутон и лунните възли',t:'Пътят на душата',m:'Откъде идва душата, какво носи като навик и накъде расте.',
+    s:'<b>Символи ☊ ☋:</b> Северният възел е отворена дъга нагоре, „главата на дракона“: новият опит. Южният е обърнатата дъга, „опашката“: старото умение. Плутон ♇ е кръгът на духа над полумесеца на душата и кръста на материята.',
+    art:c=>`${HERO_RING(c)}<path d="M64 120V86a36 36 0 0 1 72 0v34" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"/><circle cx="64" cy="128" r="9" fill="none" stroke="${c}" stroke-width="6"/><circle cx="136" cy="128" r="9" fill="none" stroke="${c}" stroke-width="6"/><circle cx="100" cy="58" r="6" fill="${c}"/><path d="M40 160q60 30 120 0" fill="none" stroke="${c}" stroke-opacity=".45" stroke-width="2" stroke-dasharray="3 4"/>`},
+  med:{h1:'#0b1a24',h2:'#1d4a5e',hc:'#9fe0d0',hg:'rgba(159,224,208,.4)',k:'Медицинска астрология · тялото и знаците',t:'Тялото в зодиака',m:'Всеки знак „управлява“ част от тялото: от Овен (главата) до Риби (стъпалата).',
+    s:'<b>Зодиакалният човек</b> (homo signorum) е изобразяван в средновековните ръкописи като фигура, обградена от 12-те знака. Тук той показва чувствителни зони за грижа, а не диагнози.',
+    art:c=>`${HERO_RING(c)}<circle cx="100" cy="52" r="12" fill="none" stroke="${c}" stroke-width="5"/><path d="M100 66v58M100 124l-20 40M100 124l20 40M70 84l30 8 30-8" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>${['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'].map((g,i)=>`<text x="${170}" y="${30+i*12.5}" font-size="10" fill="${c}" opacity=".8" font-family="Noto Sans Symbols, Segoe UI Symbol">${g}\uFE0E</text>`).join('')}`},
+  apsy:{h1:'#1a1022',h2:'#4e2f5c',hc:'#f0c6a2',hg:'rgba(240,198,162,.4)',k:'Астропсихология · Юнг и вътрешните характери',t:'Вътрешните характери',m:'Планетите като части от психиката, които търсят да се договорят помежду си.',
+    s:'<b>Слънцето ☉ и Луната ☽</b>: съзнателната воля и несъзнаваната нужда. Психологическата астрология (Л. Грийн, Л. Саспортас) чете картата като карта на вътрешния свят.',
+    art:c=>`${HERO_RING(c)}<circle cx="82" cy="100" r="34" fill="none" stroke="${c}" stroke-width="6"/><circle cx="82" cy="100" r="5" fill="${c}"/><path d="M140 70a34 34 0 1 0 0 60a26 26 0 1 1 0-60z" fill="${c}" opacity=".9"/>`},
+  rul:{h1:'#0f1430',h2:'#2b3c7a',hc:'#a9c4ff',hg:'rgba(169,196,255,.4)',k:'Управители и домове · кой на кого отчита',t:'Нишките на картата',m:'Всяка планета е „гост“ в знака на друга: веригите показват къде е централата.',
+    s:'<b>Диспозиция:</b> планетата в даден знак „отчита“ на управителя му. Веригите свършват в планета в собствен знак или в затворен кръг.',
+    art:c=>`${HERO_RING(c)}${[[60,60],[140,60],[100,100],[60,140],[140,140]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="11" fill="none" stroke="${c}" stroke-width="4"/>`).join('')}<path d="M70 66l22 26M130 66l-22 26M70 134l22-26M130 134l-22-26" stroke="${c}" stroke-width="3" stroke-opacity=".8"/>`},
+  lots:{h1:'#1d160a',h2:'#5a4318',hc:'#f2cf7a',hg:'rgba(242,207,122,.45)',k:'Жребии · Колелото на фортуната',t:'Жребии, пари, средни точки',m:'Точките на Фортуната и Духа: къде идва късметът и къде е посоката.',
+    s:'<b>Символ ⊗:</b> кръг с кръст, колелото на богинята Фортуна. Жребиите се смятат като разстояние между две планети, отложено от Асцендента.',
+    art:c=>`${HERO_RING(c)}<circle cx="100" cy="100" r="44" fill="none" stroke="${c}" stroke-width="7"/><path d="M69 69l62 62M131 69l-62 62" stroke="${c}" stroke-width="7" stroke-linecap="round"/>`},
+  rp:{h1:'#0d1030',h2:'#2e3080',hc:'#e2bd6a',hg:'rgba(226,189,106,.4)',k:'Доклад · синтез на всички раздели',t:'Целият пъзел',m:'Тема, към която сочат няколко техники, е по-важна от тема, която се появява веднъж.',
+    s:'<b>Синтезът</b> подрежда натала, прогностиката, кармата и здравето в един документ: професионален за учене или описателен за клиент.',
+    art:c=>`${HERO_RING(c)}<rect x="62" y="46" width="76" height="102" rx="6" fill="none" stroke="${c}" stroke-width="5"/><path d="M76 72h48M76 88h48M76 104h34" stroke="${c}" stroke-width="4" stroke-linecap="round"/><circle cx="128" cy="134" r="14" fill="${c}"/>`}
+};
+function heroInit(){
+  Object.entries(HEROES).forEach(([id,h])=>{ const sec=$('tab-'+id); if(!sec||sec.querySelector('.hero')) return;
+    const d=document.createElement('div'); d.className='hero'; d.style.cssText=`--h1:${h.h1};--h2:${h.h2};--hc:${h.hc};--hg:${h.hg}`;
+    d.innerHTML=`<svg class="hsky" aria-hidden="true">${HERO_STARS}</svg><div class="hart"><svg viewBox="0 0 200 200" role="img" aria-label="${h.t}">${h.art(h.hc)}</svg></div><div class="htx"><p class="hk">${h.k}</p><h2 class="ht">${h.t}</h2><p class="hm">${h.m}</p><p class="hs">${h.s}</p></div>`;
+    sec.prepend(d); });
 }
 // =============== ЗАТЪМНЕНИЯ ===============
 const EC_SYN=29.530588853, EC_ANCH={sol:{t:Date.UTC(2024,3,8,18,17),s:139}, lun:{t:Date.UTC(2025,2,14,6,59),s:123}};
