@@ -276,7 +276,7 @@ th{background:var(--panel)}
 .drscroll{max-height:620px;overflow-y:auto;padding-right:6px}
 .drh{margin:14px 0 6px;font-size:14px;letter-spacing:.02em;color:var(--muted)}
 .drul li{margin-bottom:10px;line-height:1.5}
-table.drpair{font-size:12px}table.drpair td,table.drpair th{padding:3px 6px;white-space:nowrap}
+table.drpair{font-size:12px}td.drpc{cursor:pointer;line-height:1.25}td.drpc:hover{background:color-mix(in srgb,var(--gold) 12%,transparent)}.drpy{display:block;font-size:10.5px}.drpp{color:var(--muted);margin-right:4px}.drpn{color:#2e7d4f;font-weight:600}.drpnow{outline:1px solid #2e7d4f;border-radius:4px;padding:0 2px}table.drpair td,table.drpair th{padding:3px 6px;white-space:nowrap}
 
 .hero{position:relative;display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr);gap:22px;align-items:center;padding:22px 26px;margin:0 0 16px;border-radius:18px;color:#f3ecdc;overflow:hidden;background:radial-gradient(120% 140% at 15% 20%,var(--h2,#2b2f63) 0%,var(--h1,#0d1030) 55%,#07081a 100%);box-shadow:0 10px 30px rgba(10,12,40,.25)}
 .hero svg.hsky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.9}
@@ -10360,9 +10360,17 @@ function runDir(){
       `<ul class="ntul">${L.join('')}</ul>${kind==='one'||kind==='sa'||kind==='nai'?`<p><b>Аспекти на цялата карта към себе си:</b> ${self.map(x=>`${Math.round(x.ag)} г. ${x.nm}${x.t?' ('+x.t+')':''}`).join('; ')}.</p>`:''}`,''));
   }
   // дати на двойките
-  if (kind!=='sa'){ const K=drPts(n).filter(x=>x.k!=='SNode'), b=n.date, dd=x=>{ const fr=((x%1)+1)%1, dt=new Date(b.getTime()+fr*YEAR*864e5/(DR_RATES[kind])); return String(dt.getUTCDate()).padStart(2,'0')+'.'+String(dt.getUTCMonth()+1).padStart(2,'0'); };
-    H.push(card('Дните на двойките','Всички точни аспекти на една и съща двойка (промисор към натална точка) падат в един и същ ден от годината, сменят се само годините. Проверете дали в тези дни сте имали събития: така ще научите как действа всяка двойка във вашия живот.',
-      `<div class="scroll"><table class="drpair"><thead><tr><th class="t l">Промисор \\ натал</th>${K.map(q=>`<th class="t">${q.k==='Node'?'☊':PN(q.k)}</th>`).join('')}</tr></thead><tbody>${K.map(P=>`<tr><td class="l">д. ${drNameN(P.k)}</td>${K.map(Q=>P.k===Q.k?'<td>·</td>':`<td>${dd(norm(Q.lon-P.lon)*(kind==='one'?1:1))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`,'')); }
+  if (kind==='one'){ const K=drPts(n).filter(x=>x.k!=='SNode'), b=n.date, nowY=new Date().getUTCFullYear(), AG={0:'☌',60:'⚹',72:'Q',90:'□',120:'△',180:'☍'};
+    const yrs=(P,Q)=>{ const r=[]; DR_MAJ.forEach(a=>[a,-a].forEach((s,i)=>{ if(i&&(a===0||a===180)) return; for(let x=norm(Q.lon+s-P.lon); x<=95; x+=360){ const dt=new Date(b.getTime()+x*YEAR*864e5); r.push({a,y:dt.getUTCFullYear(),d:dt}); } })); return r.sort((u,v)=>u.d-v.d); };
+    const dm=d=>String(d.getUTCDate()).padStart(2,'0')+'.'+String(d.getUTCMonth()+1).padStart(2,'0');
+    const cell=(P,Q)=>{ const L=yrs(P,Q); if(!L.length) return '<td>–</td>'; const nx=L.find(x=>x.y>=nowY), pv=L.filter(x=>x.y<nowY).pop();
+      return `<td class="drpc" data-p="${P.k}" data-q="${Q.k}" title="${L.map(x=>x.y+' '+DR_ASP[x.a]).join(', ')}"><b>${dm(L[0].d)}</b><span class="drpy">${pv?`<span class="drpp">${pv.y} ${AG[pv.a]}</span>`:''}${nx?`<span class="drpn${nx.y===nowY?' drpnow':''}">${nx.y} ${AG[nx.a]}</span>`:''}</span></td>`; };
+    window.__drPairs={yrs, K, dm, AG};
+    H.push(card('Дните на двойките','Таблицата не е за една година. По метода на символичните дирекции точните аспекти на една двойка падат винаги в <b>един и същ ден от годината</b>; сменят се само годините и аспектът.',
+      `<p class="note">Как да я четете: <b>редът</b> е движещата се (дирекционна) планета, <b>колоната</b> е наталната точка. Горе в клетката е денят (дд.мм). Под него: <span class="drpp">сиво</span> е последният минал точен аспект (година и аспект), <span class="drpn">цветно</span> е следващият. Годината в рамка е текущата. Натиснете клетка, за да видите всички години от живота.</p>
+       <div class="scroll"><table class="drpair"><thead><tr><th class="t l">Дирекционна → натална</th>${K.map(q=>`<th class="t">${q.k==='Node'?'☊':PN(q.k)}</th>`).join('')}</tr></thead><tbody>${K.map(P=>`<tr><td class="l">д. ${drNameN(P.k)}</td>${K.map(Q=>P.k===Q.k?'<td>·</td>':cell(P,Q)).join('')}</tr>`).join('')}</tbody></table></div>
+       <div id="drPairInfo" class="note">Знаци: ☌ съвпад, ⚹ секстил, Q квинтил, □ квадрат, △ тригон, ☍ опозиция. Аспектът действа около година преди и след точната дата (за Слънцето две години, за Луната година и половина).</div>`,''));
+  }
   // други символични мерки
   { const nat=drPts(n).filter(x=>x.k!=='SNode'), M=[['duo','Дуоденарни (2°30′/г.)'],['fr','Франкланд (4/7°/г.)'],['nar','Наронови (0°36′/г.)']].filter(x=>x[0]!==kind);
     const lst=M.map(([kk,t])=>{ const Xk=drArc(n,d,kk), F=drFactors(n,Xk,Xk,{kind:kk,all:false,noT}).filter(f=>(f.t===1||f.t===2||f.t===4)&&Math.abs(f.x-Xk)<=1&&[0,90,180,120,60].includes(f.a));
@@ -10379,6 +10387,9 @@ function runDir(){
   H.push(card('Първични дирекции към ъглите и светлините','Класическият метод на Птолемей и Сефариал: най-точният, но и най-трудният за изчисление. Тук е изчислен автоматично за периода от 8 години назад до 12 години напред.',
     `<div class="controls"><label class="field"><span>Ключ за времето</span><select id="drPKey"><option value="pt">Птолемей: 1° = 1 година</option><option value="nai">Найбод: 0°59′08″ = 1 година</option></select></label></div><div id="drPOut"></div>`,''));
   $('drOut').innerHTML=H.join('');
+  $('drOut').querySelectorAll('td.drpc').forEach(td=>td.onclick=()=>{ const X=window.__drPairs, P=X.K.find(x=>x.k===td.dataset.p), Q=X.K.find(x=>x.k===td.dataset.q), L=X.yrs(P,Q), nowY=new Date().getUTCFullYear();
+    $('drPairInfo').innerHTML=`<b>д. ${drNameN(P.k)} към натален ${drNameN(Q.k)}</b>, всеки път на ${X.dm(L[0].d)}: `+L.map(x=>`<span class="${x.y<nowY?'drpp':'drpn'}${x.y===nowY?' drpnow':''}">${x.y} ${DR_ASP[x.a]} (на ${((x.d-n.date)/864e5/YEAR).toFixed(0)} г.)</span>`).join(' · ');
+    $('drPairInfo').scrollIntoView({block:'nearest'}); });
   $('drPKey').value=store.get('drPKey','pt'); $('drPKey').onchange=()=>{ store.set('drPKey',$('drPKey').value); $('drPOut').innerHTML=drPrimCard(n,p,age,noT); };
   $('drPOut').innerHTML=noT?'<p class="note">Нужен е точен час на раждане.</p>':drPrimCard(n,p,age,noT);
   drRunTheme(true); drRunLife(true);
