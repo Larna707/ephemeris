@@ -9801,6 +9801,7 @@ function rpClient(F){
   L.push(`<h3>Пътят на душата</h3><p>Старият, удобен навик е ${NS[0]}. Урокът сега е ${NS[1]}. Първите стъпки в новата посока изглеждат несигурни, но точно те носят растеж.</p>`);
   L.push(`<h3>Следващите 12 месеца</h3>${F.noT?'':`<p>Темата на годината е ${rpHA(F.prH)}.</p>`}${F.ev.length?`<ul class="ntul">${F.ev.slice(0,6).map(x=>`<li>${rpTrPlain(x)}</li>`).join('')}</ul>`:'<p>Годината е без силни външни влияния: време за спокойно изграждане.</p>'}`);
   if(F.syn) L.push(`<h3>Връзката: ${escapeHtml(F.syn.pB.name)}</h3><ul class="ntul">${F.syn.I.slice(0,5).map(x=>`<li>${cap(rpFn(x.a,1))} (ваше) и ${rpFn(x.b,1)} (на ${escapeHtml(F.syn.pB.name)}): ${[60,120].includes(x.asp)?'лекота и подкрепа':x.asp===0?'силно сливане':'напрежение, което иска разбиране'}.</li>`).join('')}</ul>`);
+  if(!F.noT){ try{ L.push(`<p>${drClient(n,{kind:'one',all:false,noT:false,sex:store.get('sex_'+active().id,'')},new Date())}</p>`); }catch(e){} }
   L.push(`<h3>Три съвета</h3><ol class="ntul"><li>${cap(NS[2])}.</li><li>${cap(M[2])}.</li><li>Там, където се страхувате, че не сте достатъчни, действайте бавно и последователно, вместо да избягвате.</li></ol>`);
   return L.join('');
 }
@@ -9823,7 +9824,7 @@ function rpSecSum(id,F){
     yr:F.ev.slice(0,4).map(rpTr), pd:[`прогресивно Слънце ${vIn2(SIGNS[sgn(F.prog.sun)])}${F.noT?'':', '+AC.houseOf(F.prog.sun,n.hs.cusp)+' натален дом'}`,`прогресивна Луна ${vIn2(SIGNS[sgn(F.prog.moon)])}${F.noT?'':', '+AC.houseOf(F.prog.moon,n.hs.cusp)+' натален дом'}: емоционалният фокус в момента`], sr:[`соларът показва темата на текущата рожденна година; профекция: ${F.prH} дом`], tr:F.ev.slice(0,5).map(rpTr),
     lil:(()=>{ const D=lilData(n); return [`Черна Луна ${vIn2(SIGNS[D.s])}${F.noT?'':', '+D.h+' дом: '+LIL_H[D.h-1][0]}`, D.asp.filter(x=>x.ex).length?'точни аспекти: '+D.asp.filter(x=>x.ex).map(x=>LIL_AN[x.a]+' '+mdS(x.k)+' '+yrPN(x.k)).join(', '):'', `силата: ${LIL_S[D.s][1]}`]; })(),
     chi:(()=>{ const D=chiData(n); if(!D) return []; return [`Хирон ${vIn2(SIGNS[D.s])}${F.noT?'':', '+D.h+' дом: '+CHI_H[D.h-1][0]}`, D.asp.length?'аспекти: '+D.asp.slice(0,3).map(x=>aspOf(x.a).n+' '+mdS(x.k)+' '+yrPN(x.k)).join(', '):'', `дарът: ${CHI_S[D.s][1]}`]; })(),
-    dir:(()=>{ try{ const o={kind:'one',all:false,noT:F.noT,sex:store.get('sex_'+active().id,'')}, age=(new Date()-n.date)/864e5/YEAR, X=drArc(n,new Date(),'one'); const fs=drFactors(n,X,X,o).filter(f=>Math.abs(f.x-X)<=f.ob&&f.t<=3).slice(0,4); const th=F.noT?[]:Object.keys(DR_TH).filter(k=>drThemeYears(n,k,Math.floor(age),Math.floor(age),o).length).map(k=>DR_TH[k].t); return [...fs.map(drLabel), th.length?'теми на годината по метода: '+th.join(', '):'']; }catch(e){ return []; } })(),
+    dir:(()=>{ try{ const o={kind:'one',all:false,noT:F.noT,sex:store.get('sex_'+active().id,'')}; return drSummary(n,o,new Date()).slice(0,5); }catch(e){ return []; } })(),
     gc:(()=>{ let D=null, U=[]; try{ D=gcData(n,0,new Date()); U=gcUranus(n,new Date()).filter(x=>x.all[x.all.length-1]>new Date()).slice(0,3); }catch(e){} if(!D) return []; return [`цикъл Марс – Юпитер от ${fmtD(D.d0)}, ${Math.floor(D.cl%30)}° ${SIGNS[D.cs]}${F.noT?'':', '+D.h+' дом'}`, D.con.filter(x=>[0,90,180].includes(x.a)&&!['Node','SNode'].includes(x.k)).length?'включени планети: '+D.con.filter(x=>[0,90,180].includes(x.a)&&!['Node','SNode'].includes(x.k)).map(x=>aspOf(x.a).n+' '+(x.k==='ASC'||x.k==='MC'?x.k:yrPN(x.k))).join(', '):'', U.length?'Уран: '+U.map(x=>fmtD(x.d)+' '+aspOf(x.a).n+' '+(x.k==='ASC'||x.k==='MC'?x.k:yrPN(x.k))).join('; '):''] })(),
     syn:F.syn?F.syn.I.slice(0,4).map(x=>`${yrPN(x.a)} ${aspOf(x.asp).n} ${yrPN(x.b)} (${x.o.toFixed(1)}°)`):[]
   };
@@ -10383,6 +10384,7 @@ function runDir(){
       `<ul class="ntul">${lst.join('')}<li><b>Точката на живота</b> (0° Овен + един знак за 7 години, сега ${Math.floor(pol%30)}° ${SIGNS[sgn(pol)]}) и <b>възрастта по зодиака</b> (0° Овен + 1° годишно, сега ${Math.floor(ag%30)}° ${SIGNS[sgn(ag)]}): ${polA.length?polA.join('; '):'няма аспекти до 1,5°'}. Точката на живота оцветява целия период; хармоничните ѝ аспекти могат да смекчат дори трудни дирекции.</li>
        <li><b>Субдуоденарни</b> (0°12′30″ годишно, около 15° за целия живот): почти винаги довършват аспект, който вече е в орбис по рождение. Показват кога даден натален аспект ще се усети най-ясно: ${subs.length?subs.slice(0,8).map(s=>`${s.t} около ${Math.round(s.yrs)}-ата година (${fmtD(new Date(n.date.getTime()+s.yrs*YEAR*864e5)).slice(-4)})`).join('; '):'няма такива аспекти'}. Действат като фон по 3–5 години около датата.</li></ul>`,''));
   }
+  H.push(card('Резюме на дирекциите','Обобщение на всичко по-горе с прости думи.',`<ul class="ntul">${drSummary(n,o,d).map(x=>`<li>${x}</li>`).join('')}</ul><p class="note">Дирекциите показват кога събитието е възможно и в коя сфера. Решението дали и как да се случи остава ваше; потвърждение търсете в транзитите и прогресиите.</p>`,'Коя от активните сфери искам да развия съзнателно тази година?'));
   if(KB.DIRLEC) H.push(card('Бележки от книгите','Извадки за лично ползване.',KB.DIRLEC.map(([t,L])=>`<details><summary>${E(t)}</summary><div class="ntx">${L.map(x=>`<p>${E(x)}</p>`).join('')}</div></details>`).join(''),''));
   H.push(card('Първични дирекции към ъглите и светлините','Класическият метод на Птолемей и Сефариал: най-точният, но и най-трудният за изчисление. Тук е изчислен автоматично за периода от 8 години назад до 12 години напред.',
     `<div class="controls"><label class="field"><span>Ключ за времето</span><select id="drPKey"><option value="pt">Птолемей: 1° = 1 година</option><option value="nai">Найбод: 0°59′08″ = 1 година</option></select></label></div><div id="drPOut"></div>`,''));
@@ -10393,6 +10395,31 @@ function runDir(){
   $('drPKey').value=store.get('drPKey','pt'); $('drPKey').onchange=()=>{ store.set('drPKey',$('drPKey').value); $('drPOut').innerHTML=drPrimCard(n,p,age,noT); };
   $('drPOut').innerHTML=noT?'<p class="note">Нужен е точен час на раждане.</p>':drPrimCard(n,p,age,noT);
   drRunTheme(true); drRunLife(true);
+}
+function drSummary(n, o, d){
+  const age=(d-n.date)/864e5/YEAR, X=drArc(n,d,o.kind), it=[];
+  const fs=drDedupe(n,drFactors(n,X,X,o).filter(f=>Math.abs(f.x-X)<=f.ob));
+  const cf=fs.filter(f=>f.t<=3), tn=cf.filter(f=>f.t!==3).map(drTone), h=tn.filter(t=>t==='h'||t==='k').length, t=tn.filter(t=>t==='t'||t==='m').length;
+  const hc={}; cf.forEach(f=>{ hc[f.h]=(hc[f.h]||0)+(f.t===3?1:f.a===0?2:1); }); const top=Object.entries(hc).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>+x[0]);
+  const mood=!cf.length?'спокойна: малко дирекции към домовете':h>t*1.5?'по-скоро благоприятна: преобладават хармоничните и творческите аспекти':t>h*1.5?'по-скоро напрегната: преобладават напрегнатите аспекти, които искат усилие и търпение':'смесена: има и подкрепа, и напрежение';
+  it.push(`${Math.floor(age)}-ата година по дирекциите е ${mood}.`);
+  if(top.length) it.push(`Най-силно работят ${top.map(x=>x+' дом ('+DR_H[x-1].split(/[;,]/)[0]+')').join(', ')}.`);
+  const th=o.noT?[]:Object.keys(DR_TH).filter(k=>drThemeYears(n,k,Math.floor(age),Math.floor(age),o).length).map(k=>DR_TH[k].t.toLowerCase());
+  if(th.length) it.push(`Възможни събития по метода: ${th.join(', ')}.`);
+  const key=cf.filter(f=>f.t!==3&&(f.a===0||[1,4,7,10].includes(f.h))).sort((a,b)=>(a.a===0?0:1)-(b.a===0?0:1)||Math.abs(a.x-X)-Math.abs(b.x-X))[0];
+  if(key) it.push(`Най-важната дирекция: ${drLabel(key)}, точна на ${fmtD(drDate(n,key.x,o.kind))}.`);
+  if(!o.noT){ const F=drDedupe(n,drFactors(n,X+0.01,X+3,{...o,all:false})).filter(f=>f.x>X&&f.x<=X+3&&((f.t<=2&&[1,4,7,10].includes(f.h)&&[0,90,180].includes(f.a))||(f.t===3&&[1,10].includes(f.h)))).sort((a,b)=>a.x-b.x).slice(0,3);
+    if(F.length) it.push(`Предстои: ${F.map(f=>drLabel(f)+' ('+fmtD(drDate(n,f.x,o.kind))+')').join('; ')}.`); }
+  const sun=norm(n.pts.find(x=>x.k==='Sun').lon+X); it.push(`Фонът на периода: дирекционното Слънце е ${vIn2(SIGNS[sgn(sun)])} (${DR_SIGN[sgn(sun)].split(';')[0]}).`);
+  it.push(t>h?'Съвет: не форсирайте нещата в сферите под напрежение; използвайте времето за подреждане и проверка.':'Съвет: това е добро време да действате в активните сфери: дирекциите подкрепят начинанията там.');
+  return it;
+}
+function drClient(n, o, d){
+  const X=drArc(n,d,o.kind), fs=drDedupe(n,drFactors(n,X,X,o).filter(f=>Math.abs(f.x-X)<=f.ob)).filter(f=>f.t<=3);
+  const tn=fs.filter(f=>f.t!==3).map(drTone), h=tn.filter(t=>t==='h'||t==='k').length, t=tn.filter(t=>t==='t'||t==='m').length;
+  const hc={}; fs.forEach(f=>{ hc[f.h]=(hc[f.h]||0)+(f.a===0?2:1); }); const top=Object.entries(hc).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>+x[0]);
+  if(!top.length) return 'В дългия ритъм на живота годината е спокойна: няма силни поврати.';
+  return `В дългия ритъм на живота (дирекциите) годината ${h>t*1.5?'подкрепя начинанията':t>h*1.5?'иска търпение и внимателни стъпки':'носи и подкрепа, и изпитания'}. Най-много се случва в сферата на ${top.map(x=>rpHA(x)).join(', ')}.`;
 }
 function drOpts(){ const p=active(); return {kind:$('drKind').value, all:$('drAll').checked, noT:!!store.get('notime_'+p.id,false), sex:$('drSex').value}; }
 function drRunTheme(silent){
