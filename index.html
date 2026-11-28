@@ -273,6 +273,10 @@ th{background:var(--panel)}
 .gcnum{background:linear-gradient(135deg,#7a4a1a,#2c3f6a)}
 .drnum{background:linear-gradient(135deg,#1d4a3a,#6a2c5a)}
 .chip.ok{color:#2e7d4f;border-color:color-mix(in srgb,#2e7d4f 45%,transparent)}.chip.warn{color:#b4552d;border-color:color-mix(in srgb,#b4552d 45%,transparent)}
+.mnsvg{width:100%;height:auto;color:var(--ink);display:block}
+.mnmo{align-items:center}
+table.trrt td,table.trrt th{text-align:center;font-family:var(--f-body);font-size:13px;white-space:normal;vertical-align:middle}table.trrt td.l,table.trrt th.l{white-space:nowrap;text-align:left}table.trrt .sym{font-family:var(--f-sym);font-size:17px;color:var(--gold)}.trtoday{min-width:7.5em}
+.trrh>summary{cursor:pointer;list-style:none}.trrh>summary::-webkit-details-marker{display:none}
 .drscroll{max-height:620px;overflow-y:auto;padding-right:6px}
 .drh{margin:14px 0 6px;font-size:14px;letter-spacing:.02em;color:var(--muted)}
 .drul li{margin-bottom:10px;line-height:1.5}
@@ -637,6 +641,12 @@ body.rpprint{padding:16px}
 
   <!-- TRANSITS -->
   <section id="tab-tr" role="tabpanel" hidden>
+    <details class="panel trrh" open style="margin-bottom:18px">
+      <summary><h2 class="nrs" style="display:inline">Ритъмът на планетите</h2></summary>
+      <p class="hmmotto" style="margin:8px 0 10px">До около 30 години съдбата оформя характера; след 30 години характерът оформя съдбата.</p>
+      <div class="scroll"><table class="trrt"><thead><tr><th class="t l">Планета</th><th class="t">Средна скорост за ден</th><th class="t">Време в знак</th><th class="t">Ретроградност</th><th class="t">Продължителност на аспекта</th><th class="t">Цикъл</th><th class="t">Днес</th></tr></thead><tbody id="trRhB"><tr><td class="l"><span class="sym">{Sun}</span> <span data-trk="Sun"></span></td><td>1°</td><td>1 месец</td><td>–</td><td>2 дни</td><td>1 година</td><td class="trtoday" data-trt="Sun"></td></tr><tr><td class="l"><span class="sym">{Moon}</span> <span data-trk="Moon"></span></td><td>13°</td><td>2,5 дни</td><td>–</td><td>5–6 часа</td><td>≈28 дни (27,32 сидеричен; 29,53 синодичен)</td><td class="trtoday" data-trt="Moon"></td></tr><tr><td class="l"><span class="sym">{Mercury}</span> <span data-trk="Mercury"></span></td><td>1–1,5°</td><td>14–40 дни</td><td>20–24 дни, 3 пъти годишно</td><td>2 дни</td><td>1 година (88 дни около Слънцето)</td><td class="trtoday" data-trt="Mercury"></td></tr><tr><td class="l"><span class="sym">{Venus}</span> <span data-trk="Venus"></span></td><td>0,94°</td><td>1 месец</td><td>6 седмици, на 18 месеца</td><td>2 дни</td><td>1 година (225 дни около Слънцето)</td><td class="trtoday" data-trt="Venus"></td></tr><tr><td class="l"><span class="sym">{Mars}</span> <span data-trk="Mars"></span></td><td>0,57°</td><td>2 месеца</td><td>веднъж на 2 години</td><td>4 дни</td><td>2 години</td><td class="trtoday" data-trt="Mars"></td></tr><tr><td class="l"><span class="sym">{Jupiter}</span> <span data-trk="Jupiter"></span></td><td>0,14°</td><td>1 година</td><td>4 месеца</td><td>10 дни</td><td>12 години</td><td class="trtoday" data-trt="Jupiter"></td></tr><tr><td class="l"><span class="sym">{Saturn}</span> <span data-trk="Saturn"></span></td><td>0,07°</td><td>2,5 години</td><td>4,5 месеца</td><td>1 месец</td><td>29,5 години</td><td class="trtoday" data-trt="Saturn"></td></tr><tr><td class="l"><span class="sym">{Uranus}</span> <span data-trk="Uranus"></span></td><td>0,04°</td><td>7 години</td><td>4,5–5 месеца</td><td>2 месеца</td><td>84 години</td><td class="trtoday" data-trt="Uranus"></td></tr><tr><td class="l"><span class="sym">{Neptune}</span> <span data-trk="Neptune"></span></td><td>0,02°</td><td>14 години</td><td>5–5,5 месеца</td><td>3 месеца</td><td>165 години</td><td class="trtoday" data-trt="Neptune"></td></tr><tr><td class="l"><span class="sym">{Pluto}</span> <span data-trk="Pluto"></span></td><td>0,01°</td><td>22 години</td><td>5–6 месеца</td><td>6 месеца</td><td>248 години</td><td class="trtoday" data-trt="Pluto"></td></tr><tr><td class="l"><span class="sym">{Node}</span> <span data-trk="Node"></span></td><td>0,03–0,05°</td><td>1,5 години</td><td>(движи се назад)</td><td>20 дни</td><td>18,6 години</td><td class="trtoday" data-trt="Node"></td></tr><tr><td class="l"><span class="sym">{Chiron}</span> <span data-trk="Chiron"></span></td><td>0,05°</td><td>4,3 години</td><td>4,5 месеца</td><td>1,5 месеца</td><td>51 години</td><td class="trtoday" data-trt="Chiron"></td></tr></tbody></table></div>
+      <p class="note">Таблицата е от курса. „Продължителност на аспекта“ е приблизителното време, в което транзитът е в орбис около 1°. Колоната „Днес“ показва действителния ход сега: при бавните планети скоростта силно се мени (около стационарната точка е почти нула). Сидеричният и синодичният лунен месец са обяснени със схема в раздел „Луна“.</p>
+    </details>
     <div class="panel">
       <div class="controls">
         <label class="field"><span>От</span><input type="date" id="trFrom"></label>
@@ -1186,6 +1196,39 @@ body.rpprint{padding:16px}
       </div>
       <p class="note" id="elStatus"></p>
       <div class="ntgrid" id="elList"></div>
+    </div>
+    <div class="panel" style="margin-top:18px">
+      <h2>Сидеричен и синодичен лунен месец</h2>
+      <div class="grid2 mnmo">
+        <div><svg viewBox="0 0 640 430" class="mnsvg" role="img" aria-label="Схема на сидеричния и синодичния месец">
+<defs><marker id="mnAr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#a2762a"/></marker></defs>
+<circle cx="320" cy="520" r="120" fill="#f2b33d"/><circle cx="320" cy="520" r="140" fill="#f2b33d" opacity=".18"/>
+<text x="320" y="422" text-anchor="middle" font-size="15" fill="#7a4a10" font-weight="600">Слънце</text>
+<path d="M 51.3 251.3 A 380 380 0 0 1 588.7 251.3" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="5 6"/>
+<path d="M 49 173.4 A 440 440 0 0 1 270 82.5" fill="none" stroke="#a2762a" stroke-width="2" marker-end="url(#mnAr)"/>
+<text x="120" y="104" text-anchor="middle" font-size="12" fill="#a2762a">Земята се движи около Слънцето</text>
+<g><circle cx="119" cy="198" r="40" fill="none" stroke="currentColor" stroke-opacity=".3"/><circle cx="119" cy="198" r="13" fill="#3d7bd9"/><circle cx="140" cy="232" r="7" fill="#20243e" stroke="#bbb"/>
+<line x1="140" y1="232" x2="207" y2="339" stroke="#6a5acd" stroke-width="1.5" stroke-dasharray="4 4"/><text x="212" y="352" font-size="16" fill="#6a5acd">★</text>
+<text x="40" y="262" font-size="13" font-weight="700" fill="currentColor">1. Ден 0</text><text x="40" y="278" font-size="12" fill="currentColor">новолуние</text></g>
+<g><circle cx="320" cy="140" r="40" fill="none" stroke="currentColor" stroke-opacity=".3"/><circle cx="320" cy="140" r="13" fill="#3d7bd9"/><circle cx="341" cy="174" r="7" fill="#c9c9c9" stroke="#888"/>
+<line x1="341" y1="174" x2="408" y2="281" stroke="#6a5acd" stroke-width="1.5" stroke-dasharray="4 4"/><text x="413" y="294" font-size="16" fill="#6a5acd">★</text>
+<line x1="320" y1="153" x2="320" y2="200" stroke="#f2b33d" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="370" y="40" font-size="13" font-weight="700" fill="currentColor">2. След 27,32 дни</text><text x="370" y="56" font-size="12" fill="currentColor">пълен кръг спрямо звездите,</text><text x="370" y="71" font-size="12" fill="currentColor">но още не е новолуние</text></g>
+<g><circle cx="450" cy="163" r="40" fill="none" stroke="currentColor" stroke-opacity=".3"/><circle cx="450" cy="163" r="13" fill="#3d7bd9"/><circle cx="436" cy="201" r="7" fill="#20243e" stroke="#bbb"/>
+<text x="500" y="205" font-size="13" font-weight="700" fill="currentColor">3. След 29,53 дни</text><text x="500" y="221" font-size="12" fill="currentColor">отново новолуние:</text><text x="500" y="236" font-size="12" fill="currentColor">Луната „догонва“</text><text x="500" y="251" font-size="12" fill="currentColor">Слънцето</text></g>
+<text x="630" y="380" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">схемата не е в мащаб</text>
+</svg></div>
+        <div>
+          <ul class="ntul">
+            <li><b>Сидеричният месец, 27,32 дни</b> (27 д. 7 ч. 43 мин.), е истинската обиколка на Луната около Земята: тя се връща на същото място спрямо звездите, от Овен до Овен (тропичният месец е практически същият: 27,32 дни). В астрологията това е ритъмът на <b>лунното завръщане</b> (лунара): Луната минава през наталната си позиция около 13 пъти годишно.</li>
+            <li><b>Синодичният месец, 29,53 дни</b> (29 д. 12 ч. 44 мин.), е времето между две еднакви фази, например от новолуние до новолуние. Това е <b>лунацията</b>: ритъмът на фазите, новолунията и пълнолунията.</li>
+            <li><b>Защо синодичният е с около 2,2 дни по-дълъг:</b> докато Луната обикаля Земята, Земята изминава около 1/12 от пътя си около Слънцето (около 27°). След пълния кръг спрямо звездите Луната трябва да измине още около 2 дни, за да застане отново между Земята и Слънцето.</li>
+            <li><b>Връзката:</b> 1 / синодичен = 1 / сидеричен − 1 / година. Двете дължини са средни: реалният синодичен месец варира между около 29,3 и 29,8 дни заради елипсовидната орбита.</li>
+            <li><b>Още два месеца</b>, важни за астролога: драконичният (27,21 дни, от възел до възел; определя затъмненията) и аномалистичният (27,55 дни, от перигей до перигей; „суперлуните“).</li>
+          </ul>
+          <div id="mnMonths" class="note"></div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -8388,7 +8431,7 @@ function render(){
   if (tab==='eph') renderEph();
   else if (tab==='chart') { loadForm(active()); renderChart(natalOf(active()), 'Натална карта: '+active().name); }
   else if (tab==='an') { renderEventsList(); runAn(); }
-  else if (tab==='tr') { if(!trInit) initTr(); renderTrNow(); initEvent(); }
+  else if (tab==='tr') { if(!trInit) initTr(); renderTrNow(); initEvent(); try{ trRhythm(); }catch(e){} }
   else if (tab==='pass') { initPass(); if(!rxInit) initRx(); }
   else if (tab==='hs') initHs();
   else if (tab==='sr') runSR();
@@ -9870,7 +9913,7 @@ function rpTabSum(t){
   const sec=$('tab-'+t); if(!sec) return; sec.querySelectorAll('.rptabsum').forEach(e=>e.remove());
   let F; try{ const p=active(), k=JSON.stringify(p)+isoDay(new Date())+store.get('notime_'+p.id,false); if(RP_FC.k!==k){ RP_FC={k,F:rpFacts(p,null)}; } F=RP_FC.F; }catch(e){ return; }
   const h=rpSecSum(t,F); if(!h) return;
-  const anchor=t==='chart'?$('chHead'):sec.querySelector('h2:not(.ht)'); if(!anchor) return;
+  const anchor=t==='chart'?$('chHead'):sec.querySelector('h2:not(.ht):not(.nrs)'); if(!anchor) return;
   const d=document.createElement('div'); d.className='rptabsum'; d.innerHTML=h; anchor.insertAdjacentElement('afterend',d);
 }
 function rpDocHtml(){
@@ -11120,6 +11163,12 @@ function pgInterp(n, pr){
   if(!out.length) return '<p>В момента прогресивните Слънце и Луна не са в мажорен аспект до 1° с натални точки.</p>';
   return '<ul class="ntul">'+out.sort((x,y)=>(x.pk==='Sun'?0:1)-(y.pk==='Sun'?0:1)||x.o-y.o).map(x=>`<li><b>Прогр. ${x.pk==='Sun'?'Слънце':'Луна'} ${aspOf(x.a).n} ${x.q==='ASC'?'Асцендента':x.q==='MC'?'MC':'натален '+shortN(x.q)}</b> (${x.o.toFixed(2)}°) <span class="chip ${x.good?'ok':'warn'}">${x.good?'благоприятен':'напрегнат'}</span>: ${x.txt}.${x.pk==='Sun'?' Действа около три години; най-силно при точност.':' Действа около месец.'}</li>`).join('')+'</ul>';
 }
+function trRhythm(){
+  const d=new Date(), t0=AC.T(d), t1=AC.T(new Date(d.getTime()+864e5));
+  document.querySelectorAll('#trRhB [data-trk]').forEach(e=>{ const k=e.dataset.trk; e.textContent=k==='Node'?'Възел':k==='Chiron'?'Хирон':yrPN(k); });
+  document.querySelectorAll('#trRhB .sym').forEach(e=>{ const k=e.textContent.replace(/[{}]/g,''); e.textContent=({Sun:'☉',Moon:'☽',Mercury:'☿',Venus:'♀',Mars:'♂',Jupiter:'♃',Saturn:'♄',Uranus:'♅',Neptune:'♆',Pluto:'♇',Node:'☊',Chiron:'⚷'}[k]||'')+'\uFE0E'; });
+  document.querySelectorAll('#trRhB [data-trt]').forEach(e=>{ const k=e.dataset.trt; try{ const a=AC.lon(k,t0), b=AC.lon(k,t1), v=dif(b,a); e.innerHTML=`${vIn2(SIGNS[sgn(a)])} ${Math.floor(a%30)}°<br><span class="note">${Math.abs(v).toFixed(v>-0.1&&v<0.1?3:2)}°/ден${v<0&&k!=='Node'?' <b style="color:var(--hard)">℞</b>':''}</span>`; }catch(x){ e.textContent='–'; } });
+}
 function dirAt(n, target, kind){
   const arc=arcAt(n,target,kind||'sa');
   return {arc, pts:n.points.filter(p=>p.k!=='Lilith').map(p=>({k:p.k, lon:norm(p.lon+arc)}))};
@@ -11909,10 +11958,18 @@ $('mnRun').onclick=()=>runMoon();
 ['mnDate','mnTime','mnLat','mnLon'].forEach(id=>$(id).addEventListener('change',()=>runMoon()));
 $('mnCity').onchange=()=>{ const f=findPlace($('mnCity').value); if(f){ $('mnCity').value=f.label; $('mnLat').value=f.lat; $('mnLon').value=f.lon; runMoon(); } };
 function mnCard(title, value, txt){ return `<div class="mcard"><div class="mct">${title}</div><div class="mcv">${value}</div><div class="mcx">${txt}</div></div>`; }
+function mnMonths(d){
+  try{ const A=Astronomy; let nm=A.SearchMoonPhase(0,new Date(d.getTime()-31*864e5),31); for(;;){ const nx=A.SearchMoonPhase(0,nm.AddDays(1),31); if(!nx||nx.date>d) break; nm=nx; } const nx=A.SearchMoonPhase(0,nm.AddDays(1),31);
+    const len=(nx.date-nm.date)/864e5, h=Math.round((len%1)*24), p=active(), n=natalOf(p), mo=n.pts.find(x=>x.k==='Moon').lon;
+    const lr=lunarReturns(mo,new Date(d.getTime()-28*864e5),new Date(d.getTime()+28*864e5)).filter(Boolean);
+    const past=lr.filter(x=>(x.date||x)<=d).pop(), next=lr.find(x=>(x.date||x)>d), dd=x=>x?(x.date||x):null;
+    return `<p><b>Текущият синодичен месец:</b> новолуние ${fmtD(nm.date)} → ${fmtD(nx.date)}: ${Math.floor(len)} дни и ${h} часа.${past&&next?` <b>Сидеричният месец за ${escapeHtml(p.name)}</b> (от лунно завръщане до лунно завръщане): ${fmtD(dd(past))} → ${fmtD(dd(next))}.`:''}</p>`; }catch(e){ return ''; }
+}
 function runMoon(){
   initMoon();
   const d=localToUTC($('mnDate').value, $('mnTime').value||'12:00', dispTz==='manual'?'UTC':dispTz, 0);
   if (!(d instanceof Date) || isNaN(d)) return;
+  try{ $('mnMonths').innerHTML=mnMonths(d); }catch(e){}
   const lat=+$('mnLat').value, lon=+$('mnLon').value;
   const ml=AC.lon('Moon',AC.T(d)), e=mElong(d), ph=mphOf(e), wax=e<180, ill=Astronomy.Illumination(Astronomy.Body.Moon,d).phase_fraction*100;
   const spd=AC.speed('Moon',AC.T(d)), dec=moonDec(d), lt=moonLat(d), lt2=moonLat(new Date(d.getTime()+3600e3)), dist=moonDist(d);
