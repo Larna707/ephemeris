@@ -7726,6 +7726,8 @@ function wheel(svg, c, opts){
 const MAXSPD={Chiron:0.15,Sun:1.02,Mercury:2.25,Venus:1.27,Mars:0.8,Jupiter:0.25,Saturn:0.13,Uranus:0.07,Neptune:0.04,Pluto:0.04,Node:0.2,Moon:15.5};
 const SLOW_ORDER=['Pluto','Neptune','Uranus','Chiron','Saturn','Jupiter','Node','Mars','Sun','Venus','Mercury'];
 const TR_KEYS=['Sun','Mercury','Venus','Mars','Jupiter','Saturn','Chiron','Uranus','Neptune','Pluto','Node'];
+const PGEN=k=>k==='Sun'?'n':['Moon','Venus','Lilith'].includes(k)?'f':'m';
+const gw=(w,k)=>{ const g=PGEN(k); if(g==='m') return w; const F=g==='f'; if(/^[Тт]воят$/.test(w)) return w.slice(0,3)+(F?'ята':'ето'); if(/ния$/.test(w)) return w.slice(0,-3)+(F?'ната':'ното'); if(/ен$/.test(w)) return w.slice(0,-2)+'н'+(F?'а':'о'); if(/щ$/.test(w)) return w+(F?'а':'о'); return w; };
 const shortN = k => k==='ASC'?'Асцендент':k==='MC'?'MC':BY[k].n.replace(' (истински)','').replace(' (средна)','');
 const nameCell = k => `${PN(k)} <span style="font-family:var(--f-body)">${shortN(k)}</span>`;
 const aspCell = a => { const x=aspOf(a); return `<span class="pg ${aspCls(a)}">${g(x.g)}</span> <span style="font-family:var(--f-body)">${x.n}</span>`; };
@@ -8211,7 +8213,7 @@ const INTX = (() => {
     const p = active(), lat = +p.lat, lon = +p.lon;
     const from = dayStartUTC(day), to = new Date(from.getTime() + DAY);
     const tLon = AC.lon(r.k, AC.T(new Date(from.getTime() + DAY / 2)));
-    const targets = [[tLon, `транзитния ${shortN(r.k)} (${Ltxt(tLon)})`], [baseLon(r), `наталния ${nm(r.npk2)} (${Ltxt(baseLon(r))})`]];
+    const targets = [[tLon, `${gw('транзитния',r.k)} ${shortN(r.k)} (${Ltxt(tLon)})`], [baseLon(r), `наталния ${nm(r.npk2)} (${Ltxt(baseLon(r))})`]];
     const out = [];
     [['asc', 'Asc'], ['mc', 'MC']].forEach(([f, lab]) => targets.forEach(([tg, tn]) => {
       const fn = d => dif(AC.houses(AC.T(d), lat, lon)[f], tg);
@@ -8363,7 +8365,7 @@ const INTX = (() => {
       return `<tr class="${cur ? 'x-now' : ''}${now > x.end && !cur ? ' x-past' : ''}"><td>${ageTxt(n, x.start)}${x.su ? ' <b style="color:var(--hard)">!</b>' : ''}${cur ? '<br><span class="chip gold">сега</span>' : ''}</td><td class="l" style="font-size:12px">${hitsTxt(x.hits)}</td><td class="l">${gl(x.k)} ${x.k === 'Node' ? '' : ag(x.a)} <span style="font-family:var(--f-body)">${cycLabel(x.k, x.a, x.side)}</span></td><td class="l x-mean">${su}${gg || '<span class="note">–</span>'}</td><td class="l">${evHtml(ev)}</td></tr>`;
     }).join('') + '</tbody>';
     const DK = ['Saturn', 'Jupiter', 'Uranus', 'Neptune'];
-    $('cycNotes').innerHTML = DK.map(k => KB.TN[k] && KB.TN[k][k] ? `<details class="int-more"><summary>Дараган: ${shortN(k)} към натален ${shortN(k)}</summary><p>${esc(KB.TN[k][k][0])}</p></details>` : '').join('') +
+    $('cycNotes').innerHTML = DK.map(k => KB.TN[k] && KB.TN[k][k] ? `<details class="int-more"><summary>Дараган: ${shortN(k)} към ${gw('натален',k)} ${shortN(k)}</summary><p>${esc(KB.TN[k][k][0])}</p></details>` : '').join('') +
       ['Опозиция = огледало', 'Падащ квадрат = пренастройка', 'Сатурн и кризата', 'Пълни цикли до Уран'].map(t => KB.GRULES[t] ? `<details class="int-more"><summary>Герасимова: ${t}</summary><p>${esc(KB.GRULES[t])}</p></details>` : '').join('');
     cycText = ['Възраст\tТочно\tЦикъл\tСатурн+Уран\tЗначение (Герасимова)\tСъбития', ...list.map(x => [ageTxt(n, x.start), hitsTxt(x.hits), cycLabel(x.k, x.a, x.side), x.su ? '!' : '', x.gg.map(g => g[4] + (g[5] ? ' – ' + g[5] : '')).join(' | '), evIn(p, new Date(x.start - x.w * DAY), new Date(x.end.getTime() + x.w * DAY)).map(e => e.date + ' ' + e.text).join(' | ')].join('\t'))].join('\n');
   }
@@ -8683,7 +8685,7 @@ function runAn(label){
   $('anPg').innerHTML = pgRows.length ? `<thead><tr><th class="t l">Прогр.</th><th class="t">Позиция</th><th class="t l">Аспект</th><th class="t l">Натал</th><th class="t">Орбис</th></tr></thead><tbody>`+
     pgRows.map(r=>`<tr><td class="l">${nameCell(r.x.k)}</td><td class="${r.x.spd<0?'rx':''}">${L(r.x.lon)}${r.x.spd<0?' R':''}</td><td class="l">${aspCell(r.a)}</td><td class="l">${nameCell(r.np.k)}</td><td>${r.o.toFixed(2)}°</td></tr>`).join('')+'</tbody>'
     : '<tbody><tr><td class="l">Няма прогресивни аспекти в този орбис.</td></tr></tbody>';
-  lines.push('', 'Прогресии:'); pgRows.forEach(r=>lines.push(`  прогр. ${shortN(r.x.k)} ${aspOf(r.a).n} натален ${shortN(r.np.k)} — ${r.o.toFixed(2)}°`));
+  lines.push('', 'Прогресии:'); pgRows.forEach(r=>lines.push(`  прогр. ${shortN(r.x.k)} ${aspOf(r.a).n} ${gw('натален',r.np.k)} ${shortN(r.np.k)} — ${r.o.toFixed(2)}°`));
   // directions
   const arc=arcAt(n,d,kind);
   $('anDirHead').textContent=`Дирекции (${dirName(kind).toLowerCase()}, дъга ${Math.floor(arc)}°${String(Math.floor((arc%1)*60)).padStart(2,'0')}′)`;
@@ -8696,7 +8698,7 @@ function runAn(label){
   $('anDirT').innerHTML = drRows.length ? `<thead><tr><th class="t l">Дир.</th><th class="t">Позиция</th><th class="t l">Аспект</th><th class="t l">Натал</th><th class="t">Орбис</th></tr></thead><tbody>`+
     drRows.map(r=>`<tr><td class="l">${nameCell(r.k)}</td><td>${L(r.dl)}</td><td class="l">${aspCell(r.a)}</td><td class="l">${nameCell(r.np.k)}</td><td>${r.o.toFixed(2)}°</td></tr>`).join('')+'</tbody>'
     : '<tbody><tr><td class="l">Няма дирекции в този орбис.</td></tr></tbody>';
-  lines.push('', `Дирекции (${dirName(kind)}):`); drRows.forEach(r=>lines.push(`  дир. ${shortN(r.k)} ${aspOf(r.a).n} натален ${shortN(r.np.k)} — ${r.o.toFixed(2)}°`));
+  lines.push('', `Дирекции (${dirName(kind)}):`); drRows.forEach(r=>lines.push(`  дир. ${shortN(r.k)} ${aspOf(r.a).n} ${gw('натален',r.np.k)} ${shortN(r.np.k)} — ${r.o.toFixed(2)}°`));
   // eclipses
   const ecl=eclipseContacts(n, new Date(d.getTime()-365*864e5), d);
   $('anEcl').innerHTML = eclTable(ecl);
@@ -9268,7 +9270,7 @@ function mdDay(n){
     const nxt=['Sun','Mercury','Venus','Mars','Jupiter','Saturn'].flatMap(k=>perfs('Moon',k,d,tOut||new Date(d.getTime()+2*864e5),0.02).map(x=>({...x,k}))).sort((a,b)=>a.d-b.d)[0];
     if(nxt){ const ok=[60,120].includes(nxt.asp)||(['Venus','Jupiter'].includes(nxt.k)&&nxt.asp===0); (ok?good:info).push(`Луната отива към ${aspOf(nxt.asp).n} ${mdS(nxt.k)} ${yrPN(nxt.k)} (${fmtDT(nxt.d)})${ok?': хармоничен аспект.':'.'}`); }
   }catch(e){}
-  ['Mercury','Venus','Mars'].forEach(k=>{ const t=tr.find(x=>x.k===k); if(t.s<0) warn.push(`${yrPN(k)} е ретрограден: ${k==='Mercury'?'проверете два пъти документи и указания':k==='Mars'?'енергията за възстановяване е по-бавна':'по-малко удоволствие от нещата, повече търпение'}.`); });
+  ['Mercury','Venus','Mars'].forEach(k=>{ const t=tr.find(x=>x.k===k); if(t.s<0) warn.push(`${yrPN(k)} е ${gw('ретрограден',k)}: ${k==='Mercury'?'проверете два пъти документи и указания':k==='Mars'?'енергията за възстановяване е по-бавна':'по-малко удоволствие от нещата, повече търпение'}.`); });
   if (!['Mercury','Mars'].some(k=>tr.find(x=>x.k===k).s<0)) good.push('Меркурий и Марс са директни.');
   // транзити към наталната карта
   const noT=MD_NT;
@@ -9278,7 +9280,7 @@ function mdDay(n){
   const easy=x=>[60,120].includes(x.a)||(x.a===0&&['Venus','Jupiter','Sun'].includes(x.t)), hard=x=>[90,180,150].includes(x.a)||(x.a===0&&['Mars','Saturn','Uranus','Neptune','Pluto'].includes(x.t));
   const span=(x)=>{ if(!slow.includes(x.t)) return ''; const np=NP.find(p=>p.k===x.np), H=AC.transitHits(x.t,np.lon,x.a,new Date(d.getTime()-730*864e5),new Date(d.getTime()+730*864e5)); if(H.length<2) return ''; return ` Бавен транзит: точни преминавания ${H.map(h=>fmtD(h.date)).join(', ')}. Това е фон за целия период, не за конкретния ден.`; };
   const zr=RUL_MOD[z], zrT=RUL_TRAD[z];
-  const row=x=>{ const zone=[zr,zrT].includes(x.np)?` <b>(${yrPN(x.np)} управлява ${SIGNS[z]}: пряко към избраната зона)</b>`:''; return `<li class="${easy(x)?'ruplus':hard(x)?'ruminus':''}">${yrPN(x.t)} ${aspOf(x.a).n} натален ${yrPN(x.np)} (${x.unc?'възможен, Луната при раждане е неточна':x.o.toFixed(1)+'°'})${zone}.${x.unc?'':span(x)}</li>`; };
+  const row=x=>{ const zone=[zr,zrT].includes(x.np)?` <b>(${yrPN(x.np)} управлява ${SIGNS[z]}: пряко към избраната зона)</b>`:''; return `<li class="${easy(x)?'ruplus':hard(x)?'ruminus':''}">${yrPN(x.t)} ${aspOf(x.a).n} ${gw('натален',x.np)} ${yrPN(x.np)} (${x.unc?'възможен, Луната при раждане е неточна':x.o.toFixed(1)+'°'})${zone}.${x.unc?'':span(x)}</li>`; };
   const H2=hits.sort((a,b)=>(slow.includes(b.t)-slow.includes(a.t))||a.o-b.o);
   const tipK=[...new Set(H2.filter(x=>hard(x)&&!x.unc).map(x=>x.t))].filter(k=>MD_TIP[k]);
   out.innerHTML=`<div class="srgrid">
@@ -9841,13 +9843,13 @@ function runKarma(){
     const sa=P('Saturn'), mo=P('Moon'), li=n.pts.find(x=>x.k==='Lilith');
     add(ppH,3,'полярната точка на Плутон'); add(nn.house,3,'Северният възел'); add(plH,2,'Плутон'); add(sn.house,2,'Южният възел'); add(sa.house,2,'Сатурн');
     add(nnRp.house,1,'управителят на Северния възел'); if(ch) add(ch.house,1,'Хирон'); add(mo.house,1,'Луната'); if(SUM.pf) add(SUM.pf.h,1,'Локус фортуна'); if(li) add(li.house,1,'Лилит');
-    rx.filter(k=>k!=='Pluto').forEach(k=>add(P(k).house,1,'ретрограден '+yrPN(k)));
+    rx.filter(k=>k!=='Pluto').forEach(k=>add(P(k).house,1,gw('ретрограден',k)+' '+yrPN(k)));
     const top=Object.entries(W).filter(([h,v])=>v.f.length>=2).sort((a,b)=>b[1].w-a[1].w).slice(0,3);
     const PW={}, padd=(k,lab)=>{ if(!P10.includes(k)) return; (PW[k]=PW[k]||new Set()).add(lab); };
     courseAspects(n).forEach(x=>{ const hard=[0,90,180].includes(x.asp); ['Pluto','Saturn'].forEach(t=>{ if(hard&&(x.a===t||x.b===t)){ const o=x.a===t?x.b:x.a; padd(o,t==='Pluto'?'напрегнат аспект с Плутон':'напрегнат аспект със Сатурн'); } }); });
     P10.forEach(k=>{ if(k!=='Pluto'&&C.asp(P(k).lon,nn.lon,[0,90,180],5)) padd(k,'аспект с възловата ос'); });
     (SUM.K||[]).forEach(z=>{ padd(z.a,'кармичен аспект'); padd(z.b,'кармичен аспект'); });
-    rx.forEach(k=>padd(k,'ретрограден'));
+    rx.forEach(k=>padd(k,gw('ретрограден',k)));
     const kp=Object.entries(PW).filter(([k,v])=>v.size>=2).sort((a,b)=>b[1].size-a[1].size).slice(0,3);
     const now2=Date.now(), ssNow=(SUM.ss||[]).find(x=>now2>=x.b&&now2<=x.e), ssNext=(SUM.ss||[]).find(x=>x.b>now2);
     const nx=EV.slice(0,3), M=KA_MOON[sgn(mo.lon)], G=KA_GR[sgn(sa.lon)];
@@ -10170,12 +10172,12 @@ function evBuild(p,thKey,mon,who){
    <p>Тема: <b>${th.n}</b> (${th.why}). Следени точки: ${keys.map(k=>`<b>${nmN(k)}</b> (${T.get(k).join(', ')})`).join('; ')}.</p>
    <div>
    ${step(1,'Наталното обещание',`<p>Темата е ${verdict}.</p>${hard.length?`<p><b>Напрегнати аспекти</b> (дават събитие и движение):</p>${li(hard.map(x=>`<li>${yrPN(x.a)} ${aspOf(x.asp).n} ${yrPN(x.b)} (${x.o.toFixed(1)}°)</li>`))}`:''}${soft.length?`<p><b>Хармонични аспекти</b> (смекчават и дават изход):</p>${li(soft.map(x=>`<li>${yrPN(x.a)} ${aspOf(x.asp).n} ${yrPN(x.b)} (${x.o.toFixed(1)}°)</li>`))}`:''}<p class="note">Събитие, което не е заложено в картата, не се очаква: транзитите само активират обещанието.</p>`)}
-   ${step(2,'Години: Сатурн и бавните планети',`${li([...satIn.map(x=>`<li>${fmtD(x.d)}: Сатурн влиза в ${x.h} дом</li>`),...slow.map(x=>`<li>${fmtD(x.d)}: транзитен ${yrPN(x.t)} ${aspOf(x.a).n} ${x.k[0]==='C'?nm(x.k):'натален '+nm(x.k)}</li>`)])}<p class="note">Първо се гледа Сатурн. Бавната планета действа през целия знак; точната дата дават активаторите.</p>`)}
+   ${step(2,'Години: Сатурн и бавните планети',`${li([...satIn.map(x=>`<li>${fmtD(x.d)}: Сатурн влиза в ${x.h} дом</li>`),...slow.map(x=>`<li>${fmtD(x.d)}: ${gw('транзитен',x.t)} ${yrPN(x.t)} ${aspOf(x.a).n} ${x.k[0]==='C'?nm(x.k):'натален '+nm(x.k)}</li>`)])}<p class="note">Първо се гледа Сатурн. Бавната планета действа през целия знак; точната дата дават активаторите.</p>`)}
    ${step(3,'Лунните възли',`${li(nd.map(x=>`<li>${fmtD(x.d)}: ${x.t}</li>`))}<p class="note">Възвратът на възлите (около 18,6 г.) отбелязва важна година, не непременно трудна.</p>`)}
    ${step(4,'Дирекции: слънчева дъга (около ±1 година от точната дата)',`${li(sa.map(x=>`<li>${fmtD(x.d)}: дирекционен ${yrPN(x.X)} ${aspOf(x.a).n} ${x.Y[0]==='C'?nm(x.Y):'натален '+nm(x.Y)}${x.d<now?' (още действа)':''}</li>`))}<p class="note">Дирекцията на управител на един дом към върха или управителя на друг свързва двете теми; аспектът действа около две години.</p>`)}
    ${noT?'':step(5,'Соларът (годишната карта)',sr.length?sr.map(x=>`<p><b>Солар от ${fmtD(x.d)}</b>${x.d>now?' (следващ)':' (текущ)'}:</p>${li(x.hits.map(h=>`<li>${h}</li>`))}`).join(''):'<p class="note">Няма солар в периода.</p>')}
    ${step(6,'Сезон: затъмненията (до 2°)',`${li(eh.map(x=>`<li>${fmtD(x.e.date)}: ${x.e.kind==='sol'?'слънчево':'лунно'} затъмнение ${aspOf(x.a).n} ${nm(x.k)} (${x.o.toFixed(1)}°)${x.e.date<now?' (минало, още действа)':''}</li>`))}<p class="note">Затъмнението действа около половин година. Тежките събития се случват най-често между двете затъмнения или малко след лунното.</p>`)}
-   ${step(7,'Седмица: активаторите Марс и Слънце',`${li(actU.slice(0,12).map(x=>`<li>${fmtD(x.d)}: транзитен ${yrPN(x.t)} минава през ${x.k}</li>`))}<p class="note">Марс е спусъкът: събитието идва, когато мине през градуса на затъмнението или през засегнатата точка, малко преди или малко след точния аспект.</p>`)}
+   ${step(7,'Седмица: активаторите Марс и Слънце',`${li(actU.slice(0,12).map(x=>`<li>${fmtD(x.d)}: ${gw('транзитен',x.t)} ${yrPN(x.t)} минава през ${x.k}</li>`))}<p class="note">Марс е спусъкът: събитието идва, когато мине през градуса на затъмнението или през засегнатата точка, малко преди или малко след точния аспект.</p>`)}
    ${step(8,'Резонанс и най-вероятните прозорци',`<p><b>${metOn.length} от ${MET.length} метода сочат темата</b>: ${metOn.map(x=>x[0]).join(', ')||'няма'}. ${metOn.length>=5?'Когато почти всички независими методи сочат едно и също място, темата е водеща в този период.':metOn.length>=3?'Темата е активна, но не е водеща: гледайте месеците, в които слоевете се събират.':'Темата е спокойна в периода.'}</p>`+(win.length?li(win.map(([m,v])=>`<li><b>${MN[m%12]} ${Math.floor(m/12)}</b>: ${[...v.f].slice(0,4).map(E).join('; ')}</li>`)):'<p>Няма месец, в който да се съберат няколко слоя: периодът е спокоен за тази тема.</p>'))}
    </div>
    ${LR?`<details><summary>Правилата от лекцията (Прогностика, упражнение по транзити)</summary><div class="ntx">${LR.map(x=>`<p>${E(x)}</p>`).join('')}</div></details>`:''}`;
@@ -10470,7 +10472,7 @@ function drText(n, f, sex){
     return s; }
   if (f.t===4){ const A=f.pk, B=f.qk, na=drNatAsp(n,A,B), rB=hs(B), rA=hs(A), hB=P(B)?P(B).house:null;
     let s=(A==='Node'||A==='SNode'||B==='Node'||B==='SNode')?nodeTxt(A==='Node'||A==='SNode'?A:B,f.a)+' ':'';
-    s+=`${cap(drNameN(A))} (промисорът${rA?', управител на '+rA:''}) среща натален ${drNameN(B)}${hB?' в '+hB+' дом':''}${rB?', управител на '+rB:''}. `;
+    s+=`${cap(drNameN(A))} (промисорът${rA?', управител на '+rA:''}) среща ${gw('натален',B)} ${drNameN(B)}${hB?' в '+hB+' дом':''}${rB?', управител на '+rB:''}. `;
     s+=na?`<b>В натала двете са в ${DR_ASP[na.asp]||aspOf(na.asp).n}:</b> събитието е по-силно и свързва ${[...new Set([P(A)&&P(A).house,hB].filter(Boolean))].join(' и ')} дом; изходът следва наталния аспект (${[0,60,120].includes(na.asp)?'хармоничен: завършва в полза на рожденика':'напрегнат: доброто начало може да не издържи'}).`
       :`В натала няма аспект между тях: по-силно работи домът, който ${drNameN(A)} управлява; често дава вътрешна промяна повече от външно събитие.`;
     return s; }
@@ -10575,7 +10577,7 @@ function runDir(){
     `<div class="controls"><label class="field"><span>Ключ за времето</span><select id="drPKey"><option value="pt">Птолемей: 1° = 1 година</option><option value="nai">Найбод: 0°59′08″ = 1 година</option></select></label></div><div id="drPOut"></div>`,''));
   $('drOut').innerHTML=H.join('');
   $('drOut').querySelectorAll('td.drpc').forEach(td=>td.onclick=()=>{ const X=window.__drPairs, P=X.K.find(x=>x.k===td.dataset.p), Q=X.K.find(x=>x.k===td.dataset.q), L=X.yrs(P,Q), nowY=new Date().getUTCFullYear();
-    $('drPairInfo').innerHTML=`<b>д. ${drNameN(P.k)} към натален ${drNameN(Q.k)}</b>, всеки път на ${X.dm(L[0].d)}: `+L.map(x=>`<span class="${x.y<nowY?'drpp':'drpn'}${x.y===nowY?' drpnow':''}">${x.y} ${DR_ASP[x.a]} (на ${((x.d-n.date)/864e5/YEAR).toFixed(0)} г.)</span>`).join(' · ');
+    $('drPairInfo').innerHTML=`<b>д. ${drNameN(P.k)} към ${gw('натален',Q.k)} ${drNameN(Q.k)}</b>, всеки път на ${X.dm(L[0].d)}: `+L.map(x=>`<span class="${x.y<nowY?'drpp':'drpn'}${x.y===nowY?' drpnow':''}">${x.y} ${DR_ASP[x.a]} (на ${((x.d-n.date)/864e5/YEAR).toFixed(0)} г.)</span>`).join(' · ');
     $('drPairInfo').scrollIntoView({block:'nearest'}); });
   $('drPKey').value=store.get('drPKey','pt'); $('drPKey').onchange=()=>{ store.set('drPKey',$('drPKey').value); $('drPOut').innerHTML=drPrimCard(n,p,age,noT); };
   $('drPOut').innerHTML=noT?'<p class="note">Нужен е точен час на раждане.</p>':drPrimCard(n,p,age,noT);
@@ -10977,8 +10979,8 @@ function mmPanel(t){
     const pos=K.map(k=>{ let l=null; try{ l=AC.lon(k,AC.T(now)); }catch(e){} return {k,l,h:l!=null?AC.houseOf(l,n.hs.cusp):null}; });
     C.push(lgCard(++c,'Транзитните планети',`${SRC}, т. 4, урок 7. Бавните планети: къде минават сега в твоята карта.`,
       R('g','Общи правила','',false,'MM4:tr')+R('gs','Обобщение','',false,'MM4:trsum')+
-      ['Moon','Mercury','Venus','Sun','Mars'].map(k=>R('p'+k,`Транзитен ${shortN(k)}`,lgPlG(k),false,`TRP:${k}`)).join('')+
-      pos.map(x=>R('p'+x.k,`Транзитен ${shortN(x.k)}${x.h?` – сега в твоя ${x.h} дом`:''}`,lgPlG(x.k),!!x.h,`TRP:${x.k}`).replace(' open','')).join('')));
+      ['Moon','Mercury','Venus','Sun','Mars'].map(k=>R('p'+k,`${gw('Транзитен',k)} ${shortN(k)}`,lgPlG(k),false,`TRP:${k}`)).join('')+
+      pos.map(x=>R('p'+x.k,`${gw('Транзитен',x.k)} ${shortN(x.k)}${x.h?` – сега в твоя ${x.h} дом`:''}`,lgPlG(x.k),!!x.h,`TRP:${x.k}`).replace(' open','')).join('')));
   }
   if(t==='cyc'){
     C.push(lgCard(++c,'Цикли (т. 4, урок 10)','Четирите етапа от Асцендента до Асцендента.',R('g','Цикли – общо','',false,'MM4:cyc')+
@@ -10994,10 +10996,10 @@ function mmPanel(t){
     const lun=S&&S.lunar;
     C.push(lgCard(++c,lun?'Лунарът по Марч и Макевърс':'Соларът по Марч и Макевърс',`${SRC}, т. 4, ${lun?'урок 12':'урок 11'}.${S?` Асцендент ${vIn2(SIGNS[ascS])}; Слънцето в ${sunH} дом; върху Асцендента идва твоят натален ${natH} дом.`:''}`,
       (lun?R('lr','Лунно завръщане – как се чете','',true,'MM4:lr'):'')+
-      R('g','Общи правила','',false,'MM4:sr')+R('d','Разпределение на планетите, ъгли, вмъкнати знаци','',false,'MM4:srdist')+R('nb','Общи бележки','',false,'MM4:srnotes')+
+      R('g','Общи правила','',false,'MM4:sr')+R('d','Разпределение на планетите, ъгли, интерсептирани знаци','',false,'MM4:srdist')+R('nb','Общи бележки','',false,'MM4:srnotes')+
       SIGNS.map((_,x)=>R('a'+x,`Асцендент на солара ${vIn2(SIGNS[x])}`,lgSgG(x),x===ascS,`SRA:${x}`)).join('')+
       [1,2,3,4,5,6,7,8,9,10,11,12].map(x=>R('h'+x,`${x} дом в солара`,lgHG(x),x===sunH||x===natH,`SRH:${x}`)).join('')+
-      LG_P10.map(k=>R('r'+k,`Изгряващ ${shortN(k)}`,lgPlG(k),rise.includes(k),`SRR:${k}`)).join('')));
+      LG_P10.map(k=>R('r'+k,`${gw('Изгряващ',k)} ${shortN(k)}`,lgPlG(k),rise.includes(k),`SRR:${k}`)).join('')));
   }
   if(t==='syn'){
     const Y=MMX.syn;
@@ -11011,7 +11013,7 @@ function mmPanel(t){
       const cp=LG_P10.map(k=>{ const a=Y.nA.pts.find(z=>z.k===k), b=Y.nB.pts.find(z=>z.k===k); if(!a||!b) return null; const m=norm(a.lon+dif(b.lon,a.lon)/2); return {k,m,h:AC.houseOf(m,cc)}; }).filter(Boolean);
       const hs=new Set(cp.map(x=>x.h));
       C.push(lgCard(++c,'Композитът по домове и планети','т. 5, уроци 14–15. Върховете са средни точки на двата комплекта върхове.',
-        cp.map(x=>R('cp'+x.k,`Композитен ${shortN(x.k)} ${vIn2(SIGNS[sgn(x.m)])}, в ${x.h} дом`,lgPlG(x.k),true,`CMP:${x.k}`).replace(' open','')).join('')+R('cpN','Възлите в композита','',false,'CMP:Node')+
+        cp.map(x=>R('cp'+x.k,`${gw('Композитен',x.k)} ${shortN(x.k)} ${vIn2(SIGNS[sgn(x.m)])}, в ${x.h} дом`,lgPlG(x.k),true,`CMP:${x.k}`).replace(' open','')).join('')+R('cpN','Възлите в композита','',false,'CMP:Node')+
         [1,2,3,4,5,6,7,8,9,10,11,12].map(h=>R('ch'+h,`${h} дом в композита`,lgHG(h),hs.has(h),`CMH:${h}`).replace(' open','')).join('')));
     }
   }
@@ -11062,7 +11064,7 @@ const lgNm2=k=>k==='ASC'?'Асцендентът':k==='MC'?'MC':cap(lgNm(k));
 function lgSpecial(k,N,F){ const {P,noT}=N, me=P(k); if(k==='Node'){ const h=me&&!noT?((me.house-1)%6)+1:null;
     return [1,2,3,4,5,6].map(x=>lgRow('lgnax'+x,`Ос на възлите ${x} – ${x+6} дом`,lgHG(x),x===h,'',`NAX:${x}`,x===h)).join(''); }
   const rows=[], A=(id,t,mine,key,body)=>rows.push(lgRow(id,t,'',mine,body||'',key,mine));
-  A('lgrx','Ретрограден '+shortN(k),F.rx.includes(k),'RX:'+k); A('lguna',shortN(k)+' без мажорни аспекти',F.unasp.includes(k),'UNA:'+k); if(!noT) A('lgint',shortN(k)+' във вмъкнат знак',(F.intP||[]).includes(k),'INT:'+k);
+  A('lgrx',gw('Ретрограден',k)+' '+shortN(k),F.rx.includes(k),'RX:'+k); A('lguna',shortN(k)+' без мажорни аспекти',F.unasp.includes(k),'UNA:'+k); if(!noT) A('lgint',shortN(k)+' в интерсептиран знак',(F.intP||[]).includes(k),'INT:'+k);
   if(!noT){ ['ASC','MC'].forEach(ang=>{ const L=ang==='ASC'?N.n.hs.asc:N.n.hs.mc, my=me?[0,60,90,120,180,150].find(A2=>Math.abs(Math.abs(dif(me.lon,L))-A2)<=(A2===150?2:A2===0?8:6)):null, kind=my==null?null:my===0?'c':(my===60||my===120)?'s':'h';
     [['c','съвпад'],['s','тригон или секстил'],['h','квадрат, опозиция или квинконс']].forEach(([kk,lab])=>A('lgpx'+ang+kk,`${shortN(k)} – ${lab} с ${ang==='ASC'?'Асцендента':'MC'}`,kind===kk,`PX:${k}:${ang}:${kk}`)); }); }
   return rows.join(''); }
@@ -11077,7 +11079,7 @@ function runLangSy(){ const N=lgNatal(), {p,n,noT,P}=N, F=lgFacts(N), E=escapeHt
   if(!noT) L.push(`<b>Управител на картата:</b> ${shortN(F.cr)}${F.crH?` в ${F.crH} дом`:''}.`);
   L.push(`<b>Взаимни рецепции:</b> ${F.mr.length?F.mr.map(([a,b])=>shortN(a)+' – '+shortN(b)).join('; '):'няма'}. <b>Краен диспозитор:</b> ${F.fd?shortN(F.fd):'няма'}.`);
   L.push(`<b>Ретроградни:</b> ${F.rx.length?F.rx.map(shortN).join(', '):'няма – прям и открит, „каквото виждаш, това е“'}. <b>Без мажорни аспекти:</b> ${F.unasp.length?F.unasp.map(shortN).join(', '):'няма'}.`);
-  if(!noT) L.push(`<b>Вмъкнати знаци:</b> ${F.intS.length?F.intS.map(x=>SIGNS[x]).join(', ')+(F.intP.length?' (планети: '+F.intP.map(shortN).join(', ')+')':''):'няма'}. <b>Свързани домове:</b> ${F.link.length?F.link.map(h=>h+' и '+(h%12+1)).join('; '):'няма'}.`);
+  if(!noT) L.push(`<b>Интерсептирани знаци:</b> ${F.intS.length?F.intS.map(x=>SIGNS[x]).join(', ')+(F.intP.length?' (планети: '+F.intP.map(shortN).join(', ')+')':''):'няма'}. <b>Свързани домове:</b> ${F.link.length?F.link.map(h=>h+' и '+(h%12+1)).join('; '):'няма'}.`);
   L.push(`<b>Деканати:</b> ${F.dec.map(d=>`${d.k==='ASC'?'Асцендент':shortN(d.k)} – ${['първи','втори','трети'][d.d]} деканат на ${SIGNS[d.s]}${d.d?` (оттенък ${SIGNS[d.ds]}, управител ${KW.signs[d.ds].ruler})`:''}`).join('; ')}.`);
   L.push(`<b>Критични градуси:</b> ${F.crit.length?F.crit.map(([k,l])=>`${k==='ASC'?'Асцендент':k==='MC'?'MC':shortN(k)} ${Math.floor(l%30)}° ${SIGNS[sgn(l)]}`).join(', '):'няма'}.`);
   L.push(`<b>Неподвижни звезди</b> (съвпад до 1°): ${F.stars.length?F.stars.map(x=>`${x.k==='ASC'?'Асцендент':x.k==='MC'?'MC':shortN(x.k)} – ${LG_STN[x.s]||x.s} (${x.o.toFixed(1)}°)`).join('; '):'няма'}.`);
@@ -11089,7 +11091,7 @@ function runLangSy(){ const N=lgNatal(), {p,n,noT,P}=N, F=lgFacts(N), E=escapeHt
       const ra=ramc+Math.PI, cl=Math.PI/2-Math.abs(lat); let vx=norm(Math.atan2(Math.cos(ra),-(Math.sin(ra)*Math.cos(eps)+Math.tan(cl)*Math.sin(eps)))/rad); let vh=AC.houseOf(vx,n.hs.cusp); if(vh<5||vh>8){ vx=norm(vx+180); vh=AC.houseOf(vx,n.hs.cusp); }
       L.push(`<b>Вертекс:</b> ${SIGNS[sgn(vx)]} ${Math.floor(vx%30)}°, ${vh} дом (Антивертекс: ${SIGNS[sgn(vx+180)]} ${Math.floor(norm(vx+180)%30)}°) – потенциал за растеж чрез другите в темата на дома.`); } }
   C.push(lgCard(++c,'Общ преглед на картата','Първата стъпка на тълкуването: картината като цяло, преди планета по планета (Марч и Макевърс). Изчислено за избрания профил.',`<ul class="ntul">${L.map(x=>`<li>${x}</li>`).join('')}</ul>`+F.stars.map(x=>`<p style="margin:10px 0 0"><b>${LG_STN[x.s]||x.s}</b></p>`+lgNotesHtml('STAR:'+x.s)).join('')));
-  const M=[['MET:overview','Общият преглед'],['MET:steps','Стъпки на тълкуването'],['MET:lack','Липси и компенсации'],['MET:sig','Сигнатура и подсигнатура'],['MET:cr','Управителят на картата'],['MET:mr','Взаимна рецепция'],['MET:fd','Краен диспозитор и планета във фокус'],['MET:rx','Ретроградни планети'],['MET:rxfacts','Факти за движението'],['MET:int','Вмъкнати знаци'],['MET:unasp','Планета без аспекти'],['MET:angasp','Аспекти към Асцендента и MC'],['MET:sc','Знакът на върха на дома'],['MET:scm','Как се тълкува върхът на дома'],['MET:dec','Деканати'],['MET:crit','Критични градуси'],['MET:fs','Неподвижни звезди'],['MET:orient','Ориентална планета'],['MET:prenat','Пренатално затъмнение'],['MET:vertex','Вертекс'],['MET:lots','Арабски жребии'],['MET:rulers','Управителите на домовете'],['MET:methods','Изкуството на тълкуването'],['MET:health','Грижа за здравето'],['MET:looks','Външният вид'],['MET:relations','Отношения с другите'],['MET:career','Способности и професия']];
+  const M=[['MET:overview','Общият преглед'],['MET:steps','Стъпки на тълкуването'],['MET:lack','Липси и компенсации'],['MET:sig','Сигнатура и подсигнатура'],['MET:cr','Управителят на картата'],['MET:mr','Взаимна рецепция'],['MET:fd','Краен диспозитор и планета във фокус'],['MET:rx','Ретроградни планети'],['MET:rxfacts','Факти за движението'],['MET:int','Интерсептирани знаци'],['MET:unasp','Планета без аспекти'],['MET:angasp','Аспекти към Асцендента и MC'],['MET:sc','Знакът на върха на дома'],['MET:scm','Как се тълкува върхът на дома'],['MET:dec','Деканати'],['MET:crit','Критични градуси'],['MET:fs','Неподвижни звезди'],['MET:orient','Ориентална планета'],['MET:prenat','Пренатално затъмнение'],['MET:vertex','Вертекс'],['MET:lots','Арабски жребии'],['MET:rulers','Управителите на домовете'],['MET:methods','Изкуството на тълкуването'],['MET:health','Грижа за здравето'],['MET:looks','Външният вид'],['MET:relations','Отношения с другите'],['MET:career','Способности и професия']];
   C.push(lgCard(++c,'Методика','Правилата, по които се чете картата. Текстовете са от бележките ти по книгите.',M.map(([k,t],i)=>lgRow('lgmet'+i,t,'',false,'',k,false)).join('')));
   if(!noT&&F.crH) C.push(lgCard(++c,`Управителят на картата в ${F.crH} дом`,'',lgNotesHtml('CR:'+F.crH,true)));
   $('lsyOut').innerHTML=C.join(''); }
@@ -11101,11 +11103,11 @@ function runLangPl(){ const N=lgNatal(), {n,noT,P}=N, k=store.get('lg_pl','Sun')
   C.push(lgCard(++c,`${BY[k]?BY[k].g:''} ${shortN(k)}: ${L.w}`,L.myth,`<p>${L.e}</p><div class="lgfacts"><div><b>В добрия си вид</b><span>${L.hi}</span></div><div><b>В сянка</b><span>${L.lo}</span></div><div><b>Хора</b><span>${L.who}</span></div><div><b>Възраст</b><span>${L.age}</span></div></div>
     <p class="note"><b>Достойнства:</b> ${DOMICILE[k]?`обител ${DOMICILE[k].map(s=>vIn2(SIGNS[s])).join(' и ')}, изгнание ${DOMICILE[k].map(s=>vIn2(SIGNS[(s+6)%12])).join(' и ')}`:'няма класическа обител'}${EXALT[k]!=null?`; екзалтация ${vIn2(SIGNS[EXALT[k]])}, падение ${vIn2(SIGNS[(EXALT[k]+6)%12])}`:''}. Функции: ${lgKw(k).fn.join(', ')}.</p><p class="note"><b>Цикъл:</b> ${L.cyc}</p>${lgNotesHtml('P:'+k,true)}`));
   if(me){ const rl=N.rulOf(k), as=N.asp.filter(a=>a.a===k||a.b===k), d=lgDig(k,s0);
-    C.push(lgCard(++c,`Твоят ${shortN(k)}`,'',`<p><b>${cap(lgNm(k))} ${vIn2(SIGNS[s0])} ${Math.floor(me.lon%30)}°</b>${me.spd<0?' (ретрограден)':''}${h0?`, в <b>${h0} дом</b>`:''}.${d?` Планетата е в <b style="color:${d[2]}">${d[0]}</b>.`:''}${rl.length?` Управлява ${rl.map(h=>h+' дом').join(', ')}: темите на ${rl.length>1?'тези домове':'този дом'} се проявяват чрез нея.`:''}</p>
+    C.push(lgCard(++c,`${gw('Твоят',k)} ${shortN(k)}`,'',`<p><b>${cap(lgNm(k))} ${vIn2(SIGNS[s0])} ${Math.floor(me.lon%30)}°</b>${me.spd<0?' (ретрограден)':''}${h0?`, в <b>${h0} дом</b>`:''}.${d?` Планетата е в <b style="color:${d[2]}">${d[0]}</b>.`:''}${rl.length?` Управлява ${rl.map(h=>h+' дом').join(', ')}: темите на ${rl.length>1?'тези домове':'този дом'} се проявяват чрез нея.`:''}</p>
      ${as.length?`<p><b>Аспекти:</b> ${as.map(a=>`${aspOf(a.asp).g} ${aspOf(a.asp).n} с ${a.a===k?yrPN(a.b):yrPN(a.a)} (${a.o.toFixed(1)}°)`).join('; ')}.</p>`:''}
      <p class="note">По-долу твоите положения са отворени и маркирани „при теб“.</p>`));
   }
-  { const F=lgFacts(N); C.push(lgCard(++c,k==='Node'?'Оста на възлите и семейството':`Особени положения на ${shortN(k)}`,k==='Node'?'Оста на възлите в двойка домове показва какво споделяме с родителите (Марч и Макевърс).':'Ретроградност, липса на аспекти, вмъкване и аспекти към Асцендента и MC. Отворени са тези, които важат при теб.',lgSpecial(k,N,F))); }
+  { const F=lgFacts(N); C.push(lgCard(++c,k==='Node'?'Оста на възлите и семейството':`Особени положения на ${shortN(k)}`,k==='Node'?'Оста на възлите в двойка домове показва какво споделяме с родителите (Марч и Макевърс).':'Ретроградност, липса на аспекти, интерсепция и аспекти към Асцендента и MC. Отворени са тези, които важат при теб.',lgSpecial(k,N,F))); }
   C.push(lgCard(++c,`${shortN(k)} в знаците`,'Знакът показва как действа планетата: стила и начина.',SIGNS.map((_,s)=>lgRow('lgps'+s,`${shortN(k)} ${vIn2(SIGNS[s])}`,lgSgG(s),s===s0,`<p>${lgPS(k,s)}</p>`,`PS:${k}:${s}`,s===s0)).join('')));
   if(k!=='Node') C.push(lgCard(++c,`${shortN(k)} в домовете`,'Домът показва къде в живота се проявява планетата: сцената.',[1,2,3,4,5,6,7,8,9,10,11,12].map(h=>lgRow('lgph'+h,`${shortN(k)} в ${h} дом`,lgHG(h),h===h0,`<p>${lgPH(k,h)}</p>`,`PH:${k}:${h}`,h===h0)).join('')));
   else C.push(lgCard(++c,'Възлите в домовете','Северният възел показва посоката на растеж, Южният в противоположния дом е старото удобно умение.',[1,2,3,4,5,6,7,8,9,10,11,12].map(h=>lgRow('lgph'+h,`Северен възел в ${h} дом, Южен в ${(h+5)%12+1} дом`,lgHG(h),h===h0,`<p>Растежът е в ${KW.houses[h-1].area.slice(0,2).join(' и ')}; навикът и сигурността са в ${KW.houses[(h+5)%12].area.slice(0,2).join(' и ')}.</p>`,`PH:Node:${h}`,h===h0)).join('')));
@@ -11877,10 +11879,10 @@ $('rcRun').onclick=async()=>{
     const test=(ev, label, l1, l2, w)=>majors.forEach(a=>{ const o=Math.abs(Math.abs(dif(l1,l2))-a); if(o<=orb){ score+=w*(1-o/orb); det.push({ev, label, a, o}); } });
     evData.forEach(x=>{
       if (useSA){
-        ang.forEach(A=>ch.pts.forEach(q=>test(x.e, `дир. ${A.k} → натален ${shortN(q.k)}`, norm(A.lon+x.arc), q.lon, 1)));
+        ang.forEach(A=>ch.pts.forEach(q=>test(x.e, `дир. ${A.k} → ${gw('натален',q.k)} ${shortN(q.k)}`, norm(A.lon+x.arc), q.lon, 1)));
         ch.pts.forEach(q=>ang.forEach(A=>test(x.e, `дир. ${shortN(q.k)} → натален ${A.k}`, norm(q.lon+x.arc), A.lon, 1)));
       }
-      if (useTR) x.tr.forEach(q=>ang.forEach(A=>test(x.e, `транзитен ${shortN(q.k)} → ${A.k}`, q.lon, A.lon, 0.7)));
+      if (useTR) x.tr.forEach(q=>ang.forEach(A=>test(x.e, `${gw('транзитен',q.k)} ${shortN(q.k)} → ${A.k}`, q.lon, A.lon, 0.7)));
       if (usePM){ const age=(x.d-birth)/864e5/YEAR; const pm=AC.lon('Moon',AC.T(new Date(birth.getTime()+age*864e5))); ang.forEach(A=>test(x.e, `прогр. Луна → ${A.k}`, pm, A.lon, 0.7)); }
     });
     const evHit=new Set(det.map(q=>q.ev.id)).size;
@@ -12271,7 +12273,7 @@ function srRel(nA,nB,sexA,sexB,A,B){
   const ascR=srAsp(nA.hs.asc,nB.hs.asc,[0,60,90,120,180],6);
   // периоди на изостряне
   const now=new Date(), to=new Date(now.getTime()+365*864e5), hot=[];
-  conf.filter(c=>!c.soft).forEach(c=>[[nA,c.a,A],[nB,c.b,B]].forEach(([n,k,who])=>['Saturn','Jupiter','Mars'].forEach(t=>AC.transitHits(t,P(n,k),0,now,to).forEach(h=>hot.push({d:h.date,t:`транзитен ${yrPN(t)} минава през ${yrPN(k)} на ${who}`})))));
+  conf.filter(c=>!c.soft).forEach(c=>[[nA,c.a,A],[nB,c.b,B]].forEach(([n,k,who])=>['Saturn','Jupiter','Mars'].forEach(t=>AC.transitHits(t,P(n,k),0,now,to).forEach(h=>hot.push({d:h.date,t:`${gw('транзитен',t)} ${yrPN(t)} минава през ${yrPN(k)} на ${who}`})))));
   const seen=new Set(), HOT=hot.sort((a,b)=>a.d-b.d).filter(x=>{ const k=x.t+Math.round(x.d/(20*864e5)); if(seen.has(k)) return false; seen.add(k); return true; }).slice(0,8);
   return {conf,confN,attr,lvA:lvl(nA,sexA),lvB:lvl(nB,sexB),psy,sAB,sBA,c:[c1,c2,c3,c4,c5],TY,lA,lB,apple,ascR,HOT};
 }
@@ -12608,7 +12610,7 @@ function runMoon(){
   hits.sort((a,b)=>a.d-b.d);
   $('mnNatHead').textContent=`Луната към картата на ${p.name}`;
   $('mnNat').innerHTML=`<li><time>${fmtD(d)}</time><span>Луната минава през <b>${hs} дом</b>: вниманието отива към ${KW.houses[hs-1].area.slice(0,2).join(' и ')}.</span></li>`+
-    (hits.length?hits.map(h=>`<li><time>${fmtDT(h.d).slice(-5)}</time><span>${aspCell(h.a)} с натален ${nameCell(h.k)}: ${cap(KW.planets.Moon.tr[0])} около темата за ${(KW.planets[h.k]||KW_ANG[h.k]).fn[0]}.</span></li>`).join(''):'<li><time></time><span>Този ден Луната не прави точни аспекти към натални точки.</span></li>');
+    (hits.length?hits.map(h=>`<li><time>${fmtDT(h.d).slice(-5)}</time><span>${aspCell(h.a)} с ${gw('натален',h.k)} ${nameCell(h.k)}: ${cap(KW.planets.Moon.tr[0])} около темата за ${(KW.planets[h.k]||KW_ANG[h.k]).fn[0]}.</span></li>`).join(''):'<li><time></time><span>Този ден Луната не прави точни аспекти към натални точки.</span></li>');
   // следващи събития
   const ev=[]; const to=new Date(d.getTime()+35*864e5);
   AC.lunations(d,to).forEach(x=>ev.push({d:x.date, t: x.kind==='phase' ? `${['Новолуние','Първа четвърт','Пълнолуние','Последна четвърт'][x.q]} в ${Ltxt(x.lon)}` : `${x.kind==='solEcl'?'Слънчево':'Лунно'} затъмнение (${ECL_BG[x.type]||x.type}) в ${Ltxt(x.lon)}`}));
@@ -13453,7 +13455,7 @@ function yrProgHits(n, from, to, mcMode, layer){
     yrNat(n).forEach(np=>YR_MAJ.forEach(a=>{
       if (np.k===k && a!==0) return; if (np.k===k) return;
       targetsOf(np.lon,a).forEach(t=>{ for(let i=1;i<S.length;i++){ const va=dif(S[i-1].l,t), vb=dif(S[i].l,t);
-        if (va!==0 && (va<0)!==(vb<0) && Math.abs(va-vb)<90){ const d=AC.bisect(x=>dif(pos(k,x),t),S[i-1].d,S[i].d,0.5); out.push({d, layer:k==='Moon'?'pm':'pg', w:k==='Moon'?2:5, p:k, a, t:np.k, tLon:np.lon, txt:`Прогр. ${yrPN(k)} ${yrAspN(a)} натален ${yrPN(np.k)}`}); } } });
+        if (va!==0 && (va<0)!==(vb<0) && Math.abs(va-vb)<90){ const d=AC.bisect(x=>dif(pos(k,x),t),S[i-1].d,S[i].d,0.5); out.push({d, layer:k==='Moon'?'pm':'pg', w:k==='Moon'?2:5, p:k, a, t:np.k, tLon:np.lon, txt:`Прогр. ${yrPN(k)} ${yrAspN(a)} ${gw('натален',np.k)} ${yrPN(np.k)}`}); } } });
     }));
   });
   // активни (в орбис 1°) прогресии в началото на годината, без точен момент в годината
@@ -13464,7 +13466,7 @@ function yrProgHits(n, from, to, mcMode, layer){
 function yrTransits(n, from, to){
   const out=[];
   [['Pluto',4,'tr'],['Neptune',4,'tr'],['Uranus',4,'tr'],['Saturn',3,'js'],['Jupiter',3,'js'],['Chiron',2,'tr']].forEach(([k,w,layer])=>{
-    yrNat(n).forEach(np=>YR_MAJ.forEach(a=>AC.transitHits(k,np.lon,a,from,to).forEach(h=>out.push({d:h.date, layer, w, p:k, a, t:np.k, tLon:np.lon, rx:AC.speed(k,AC.T(h.date))<0, txt:`Транзитен ${yrPN(k)} ${yrAspN(a)} натален ${yrPN(np.k)}`}))));
+    yrNat(n).forEach(np=>YR_MAJ.forEach(a=>AC.transitHits(k,np.lon,a,from,to).forEach(h=>out.push({d:h.date, layer, w, p:k, a, t:np.k, tLon:np.lon, rx:AC.speed(k,AC.T(h.date))<0, txt:`${gw('Транзитен',k)} ${yrPN(k)} ${yrAspN(a)} ${gw('натален',np.k)} ${yrPN(np.k)}`}))));
   });
   // Юпитер и Сатурн влизат в натален дом
   ['Jupiter','Saturn'].forEach(k=>{ const ser=AC.series(k,from,to,1); for(let h=1;h<=12;h++) AC.crossings(k,ser,n.hs.cusp[h]).forEach(d=>out.push({d, layer:'js', w:2, p:k, txt:`${yrPN(k)} влиза в ${h} натален дом`, house:h})); });
@@ -13487,7 +13489,7 @@ function yrTriggers(n, from, to, active, progHits){
   progHits.filter(h=>h.layer==='pg').forEach(h=>tg.push({lon:h.tLon, why:h.txt.replace('Прогр.','прогр.')}));
   const out=[], seen=new Set();
   tg.forEach(t=>['Mars'].forEach(k=>[0,90,180].forEach(a=>AC.transitHits(k,t.lon,a,from,to).forEach(h=>{ const key=k+a+Math.round(h.date/864e5)+t.why; if(seen.has(key)) return; seen.add(key);
-    out.push({d:h.date, layer:'tg', w:k==='Mars'?3:2, txt:`Транзитен ${yrPN(k)} ${yrAspN(a)} задейства: ${t.why}`}); }))));
+    out.push({d:h.date, layer:'tg', w:k==='Mars'?3:2, txt:`${gw('Транзитен',k)} ${yrPN(k)} ${yrAspN(a)} задейства: ${t.why}`}); }))));
   return out;
 }
 let yrText='';
@@ -13512,7 +13514,7 @@ function runYear(){
     const Y=yearData(n,y,mcMode,+$('yrTop').value), {PG,TR,LU,all,top}=Y;
     $('yrHead').textContent=`Прогноза за ${y}: ${p.name}`;
     // 1. активни прогресии
-    $('yrPg').innerHTML = (PG.active.length? PG.active.map(x=>`<li><time>в орбис 1°</time><span>Прогр. ${yrPN(x.p)} ${yrAspN(x.a)} натален ${yrPN(x.t)} (${x.o.toFixed(2)}°). ${cap((KW.planets[x.p]||KW_ANG[x.p]).fn[0])} и ${(KW.planets[x.t]||KW_ANG[x.t]).fn[0]}: ${KW.aspects[x.a].nature.toLowerCase()}.</span></li>`).join(''):'')
+    $('yrPg').innerHTML = (PG.active.length? PG.active.map(x=>`<li><time>в орбис 1°</time><span>Прогр. ${yrPN(x.p)} ${yrAspN(x.a)} ${gw('натален',x.t)} ${yrPN(x.t)} (${x.o.toFixed(2)}°). ${cap((KW.planets[x.p]||KW_ANG[x.p]).fn[0])} и ${(KW.planets[x.t]||KW_ANG[x.t]).fn[0]}: ${KW.aspects[x.a].nature.toLowerCase()}.</span></li>`).join(''):'')
       + PG.hits.filter(h=>h.layer==='pg').map(h=>`<li><time>${fmtD(h.d)}</time><span><b>Точно:</b> ${h.txt}</span></li>`).join('') || '<li><time>—</time><span>Няма прогресии в орбис 1° през тази година.</span></li>';
     // 2. прогресивна Луна
     const pm0=progAt(n,from,mcMode).pts.find(x=>x.k==='Moon'), pm1=progAt(n,to,mcMode).pts.find(x=>x.k==='Moon');
@@ -13612,7 +13614,7 @@ function compareSkies(n, dA, dB){
   B.tr.filter(x=>x.k!=='Sun').forEach(y=>A.tr.forEach(x=>[0,90,180].forEach(a=>{ const o=Math.abs(Math.abs(dif(y.lon,x.lon))-a); if (o<=2) echo.push({pB:y.k,pA:x.k,a,o}); })));
   return {A,B,same,point,house,echo:echo.sort((a,b)=>a.o-b.o)};
 }
-const hitTxt=h=>`${yrPN(h.p)} ${aspOf(h.a).n} натален ${yrPN(h.t)} (${h.o.toFixed(1)}°)`;
+const hitTxt=h=>`${yrPN(h.p)} ${aspOf(h.a).n} ${gw('натален',h.t)} ${yrPN(h.t)} (${h.o.toFixed(1)}°)`;
 let djLast=null;
 function runDejavu(){
   const p=active(), n=natalOf(p), da=$('djA').value, db=$('djB').value; if(!da||!db) return;
@@ -13620,7 +13622,7 @@ function runDejavu(){
   const C=compareSkies(n,dA,dB); djLast={p,C};
   const li=(t,v)=>`<li><time>${t}</time><span>${v}</span></li>`;
   let s='';
-  s+=C.same.map(x=>li('Същият транзит',`${yrPN(x.p)} към натален ${yrPN(x.t)}: тогава ${aspOf(x.aA).n}, сега ${aspOf(x.aB).n}. Темата за ${(KW.planets[x.t]||KW_ANG[x.t]).fn[0]} се активира от същата планета.`)).join('');
+  s+=C.same.map(x=>li('Същият транзит',`${yrPN(x.p)} към ${gw('натален',x.t)} ${yrPN(x.t)}: тогава ${aspOf(x.aA).n}, сега ${aspOf(x.aB).n}. Темата за ${(KW.planets[x.t]||KW_ANG[x.t]).fn[0]} се активира от същата планета.`)).join('');
   s+=C.point.map(x=>li('Същата точка',`Натален ${yrPN(x.t)} е засегнат и в двата периода: тогава ${x.A.map(h=>yrPN(h.p)+' '+aspOf(h.a).n).join(', ')}; сега ${x.B.map(h=>yrPN(h.p)+' '+aspOf(h.a).n).join(', ')}.`)).join('');
   s+=C.house.map(x=>li('Същият дом',`${yrPN(x.k)} минава през ${x.h} натален дом и тогава, и сега: ${KW.houses[x.h-1].area.slice(0,2).join(' и ')}.`)).join('');
   s+=C.echo.slice(0,8).map(x=>li('Ехо',`Сегашният ${yrPN(x.pB)} е в ${aspOf(x.a).n} с мястото, където беше ${yrPN(x.pA)} тогава (${x.o.toFixed(1)}°).`)).join('');
@@ -13652,16 +13654,16 @@ function srText(n,p,y){
   const c=AC.chart(when,+p.lat,+p.lon), nh=l=>AC.houseOf(l,n.hs.cusp);
   return `Соларна карта за ${y} (момент ${fmtDT(when,true)}, за мястото на раждане): Асцендент ${Ltxt(c.hs.asc)} (в ${nh(c.hs.asc)} натален дом), MC ${Ltxt(c.hs.mc)} (в ${nh(c.hs.mc)} натален дом). Планети: `+c.pts.filter(x=>x.k!=='Lilith').map(x=>`${yrPN(x.k)} ${Ltxt(x.lon)} в ${AC.houseOf(x.lon,c.hs.cusp)} соларен дом (${nh(x.lon)} натален)${aspTxtTo(n,x.lon)}`).join('; ')+'.';
 }
-function aspTxtTo(n,lon){ const h=[]; yrNat(n).forEach(np=>[0,60,90,120,180].forEach(a=>{ const o=Math.abs(Math.abs(dif(lon,np.lon))-a); if(o<=2) h.push(`${aspOf(a).n} натален ${yrPN(np.k)} ${o.toFixed(1)}°`); })); return h.length?', '+h.join(', '):''; }
+function aspTxtTo(n,lon){ const h=[]; yrNat(n).forEach(np=>[0,60,90,120,180].forEach(a=>{ const o=Math.abs(Math.abs(dif(lon,np.lon))-a); if(o<=2) h.push(`${aspOf(a).n} ${gw('натален',np.k)} ${yrPN(np.k)} ${o.toFixed(1)}°`); })); return h.length?', '+h.join(', '):''; }
 function cyclesText(n,y){
   const ref=new Date(Math.max(Date.now(), dayStartUTC(`${y}-01-01`).getTime()));
   const C=bigCycles(n,y,1.5); if(!C.length) return `Големи транзитни цикли през ${y}: няма.`;
-  return `Големи транзитни цикли през ${y} (цял период в орбис 1,5°, всички точни докосвания, фаза): `+C.map(c=>`${yrPN(c.k)} ${aspOf(c.a).n} натален ${yrPN(c.t)}: ${fmtD(c.start)}–${fmtD(c.end)}, докосвания ${c.ex.map(e=>fmtD(e.d)+(e.rx?' R':'')).join(', ')||'няма точно'}, фаза: ${phaseNow(c,ref).t}`).join('; ')+'.';
+  return `Големи транзитни цикли през ${y} (цял период в орбис 1,5°, всички точни докосвания, фаза): `+C.map(c=>`${yrPN(c.k)} ${aspOf(c.a).n} ${gw('натален',c.t)} ${yrPN(c.t)}: ${fmtD(c.start)}–${fmtD(c.end)}, докосвания ${c.ex.map(e=>fmtD(e.d)+(e.rx?' R':'')).join(', ')||'няма точно'}, фаза: ${phaseNow(c,ref).t}`).join('; ')+'.';
 }
 function yearText(n,p,y){
   const Y=yearData(n,y,'sa',10), pm0=progAt(n,Y.from,'sa').pts.find(x=>x.k==='Moon'), pm1=progAt(n,Y.to,'sa').pts.find(x=>x.k==='Moon');
   return [`ГОДИШНА ПРОГНОЗА ЗА ${y} (слоеве по К. Ръшман; тежестта е колко слоя съвпадат).`,
-    'Активни прогресии (орбис 1°): '+(Y.PG.active.map(x=>`прогр. ${yrPN(x.p)} ${aspOf(x.a).n} натален ${yrPN(x.t)} ${x.o.toFixed(2)}°`).join('; ')||'няма')+'.',
+    'Активни прогресии (орбис 1°): '+(Y.PG.active.map(x=>`прогр. ${yrPN(x.p)} ${aspOf(x.a).n} ${gw('натален',x.t)} ${yrPN(x.t)} ${x.o.toFixed(2)}°`).join('; ')||'няма')+'.',
     `Прогресивна Луна: от ${Ltxt(pm0.lon)} (${AC.houseOf(pm0.lon,n.hs.cusp)} дом) до ${Ltxt(pm1.lon)} (${AC.houseOf(pm1.lon,n.hs.cusp)} дом).`,
     'Ключови дати: '+Y.top.map(g=>`${fmtD(g.d)} (тежест ${g.w}): `+g.items.map(i=>i.txt+(i.rx?' R':'')).join('; ')).join(' | '),
     'Всички събития: '+Y.all.map(e=>`${fmtD(e.d)} ${e.txt}${e.rx?' R':''}`).join('; ')+'.',
