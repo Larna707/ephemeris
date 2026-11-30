@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px}img{max-width:100%}[hidden]{display:none!important}.mmwrap{margin-top:22px}.mmwrap .mmh{font-family:var(--f-head,inherit);font-size:1.15rem;margin:8px 0 10px;color:var(--ink,inherit)}
+</style></head><body>
 <title>Larna Ephemerides</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Symbols:wght@400;600&family=Noto+Sans+Symbols+2&display=swap">
@@ -8586,6 +8587,7 @@ function render(){
   else if (tab==='sky') runSky();
   else if (tab==='cyc') { INTX.runCyc(); runDoynov(); if(!shInit) initSatHist(); else runSatHist(); }
   else if (tab==='jr') INTX.renderJr();
+  try{ if(['pd','dir','tr','cyc','ecl','sr','syn','hor','moon'].includes(tab)) mmPanel(tab); }catch(e){ console.error(e); }
   try{ heroInit(); }catch(e){}
   try{ rpTabSum(tab); }catch(e){}
 }
@@ -10943,6 +10945,85 @@ const lgSgG=s=>`<span class="lgg" style="--lc:${SG_EL[s%4]}">${HSG[s]}</span>`;
 const lgHG=h=>`<span class="lgg lgh">${h}</span>`;
 function lgCard(n,t,m,b,cls){ return `<article class="hmcard"><div class="hmnum lgnum ${cls||''}">${n}</div><div class="hmbody"><h3>${t}</h3>${m?`<p class="hmmotto">${m}</p>`:''}${b}</div></article>`; }
 function lgBind(root,attr,storeKey,fn){ root.querySelectorAll(`[data-${attr}]`).forEach(b=>b.onclick=()=>{ store.set(storeKey,b.dataset[attr]); fn(); const t=root.querySelector('.lgsel'); if(t) t.scrollIntoView({block:'start',behavior:'smooth'}); }); }
+// ---- Марч и Макевърс т. 4–6: панели в прогнозните табове, синастрия и хорар (текстовете идват от личните бележки) ----
+var MMX=window.MMX=window.MMX||{};
+function mmPanel(t){
+  const sec=$('tab-'+t); if(!sec) return;
+  let box=$('mm_'+t); const has=k=>lgNotes(k).length>0;
+  if(!has('MM4:intro')&&!has('MM5:intro')&&!has('MM6:what')){ if(box) box.innerHTML=''; return; }
+  if(!box){ box=document.createElement('div'); box.id='mm_'+t; box.className='mmwrap hm'; sec.appendChild(box); }
+  const MMX=window.MMX||{}; const C=[]; let c=0; const R=(id,ti,badge,mine,key,body)=>lgRow('mm'+t+id,ti,badge,mine,body||'',key,mine);
+  const met=(list)=>list.filter(([k])=>has(k)).map(([k,ti],i)=>R('m'+i,ti,'',false,k)).join('');
+  const SRC='Марч и Макевърс, „Най-добрият начин да научим астрология“';
+  const p=active(); let n=null; try{ n=natalOf(p); }catch(e){}
+  if(t==='pd'||t==='dir'){
+    const D=MMX.pd;
+    if(D&&t==='pd'){ const pm=D.pr.pts.find(x=>x.k==='Moon'), ps=D.pr.pts.find(x=>x.k==='Sun'), pa=D.pr.pts.find(x=>x.k==='ASC');
+      const h=AC.houseOf(pm.lon,D.n.hs.cusp), s=sgn(pm.lon);
+      C.push(lgCard(++c,'Прогресивната Луна сега',`${SRC}, т. 4, урок 2. Изчислено за датата в полето по-горе.`,
+        `<p>Прогресивната Луна е ${vIn2(SIGNS[s])} ${Math.floor(pm.lon%30)}°, в натален <b>${h} дом</b>.</p>`+
+        [1,2,3,4,5,6,7,8,9,10,11,12].map(x=>R('h'+x,`Прогресивната Луна в ${x} дом`,lgHG(x),x===h,`PMH:${x}`)).join('')+
+        SIGNS.map((_,x)=>R('s'+x,`Прогресивната Луна ${vIn2(SIGNS[x])}`,lgSgG(x),x===s,`PMS:${x}`)).join('')));
+      const sS=sgn(ps.lon), sA=pa?sgn(pa.lon):null, nS=sgn(D.n.pts.find(x=>x.k==='Sun').lon), nA=sgn(D.n.hs.asc);
+      C.push(lgCard(++c,'Когато Слънцето и Асцендентът сменят знака',`т. 4, урок 6. Рождено: Слънце ${vIn2(SIGNS[nS])}, Асцендент ${vIn2(SIGNS[nA])}; прогресивно сега: Слънце ${vIn2(SIGNS[sS])}${sA!=null?`, Асцендент ${vIn2(SIGNS[sA])}`:''}.`,
+        R('sc','Как се чете смяната на знака','',false,'MM4:signchg')+SIGNS.map((_,x)=>R('pa'+x,`Към ${SIGNS[x]}`,lgSgG(x),x===sS||x===sA,`PAS:${x}`)).join('')));
+    }
+    const L=t==='pd'?[['MM4:intro','Защо прогнозата не е присъда'],['MM4:prog','Вторични прогресии – общи правила'],['MM4:progsum','Прогресии – стъпки'],['MM4:pmoon','Прогресивната Луна'],['MM4:turn','Планети, които сменят посоката си'],['MM4:hchg','Планети, които сменят дома'],['MM4:both','Прогресии и дирекции заедно']]
+      :[['MM4:arc','Дирекции по слънчева дъга'],['MM4:arcsum','Слънчева дъга – стъпки'],['MM4:both','Прогресии и дирекции заедно'],['MM4:signchg','Смяна на знака на Слънцето и Асцендента'],['MM4:hchg','Планети, които сменят дома']];
+    C.push(lgCard(++c,'Методика (т. 4)','Правилата, по които се чете. Текстовете са от бележките ти по книгите.',met(L)));
+  }
+  if(t==='tr'&&n){
+    const now=new Date(), K=['Jupiter','Saturn','Uranus','Neptune','Pluto'];
+    const pos=K.map(k=>{ let l=null; try{ l=AC.lon(k,AC.T(now)); }catch(e){} return {k,l,h:l!=null?AC.houseOf(l,n.hs.cusp):null}; });
+    C.push(lgCard(++c,'Транзитните планети',`${SRC}, т. 4, урок 7. Бавните планети: къде минават сега в твоята карта.`,
+      R('g','Общи правила','',false,'MM4:tr')+R('gs','Обобщение','',false,'MM4:trsum')+
+      ['Moon','Mercury','Venus','Sun','Mars'].map(k=>R('p'+k,`Транзитен ${shortN(k)}`,lgPlG(k),false,`TRP:${k}`)).join('')+
+      pos.map(x=>R('p'+x.k,`Транзитен ${shortN(x.k)}${x.h?` – сега в твоя ${x.h} дом`:''}`,lgPlG(x.k),!!x.h,`TRP:${x.k}`).replace(' open','')).join('')));
+  }
+  if(t==='cyc'){
+    C.push(lgCard(++c,'Цикли (т. 4, урок 10)','Четирите етапа от Асцендента до Асцендента.',R('g','Цикли – общо','',false,'MM4:cyc')+
+      ['Mars','Jupiter','Saturn','Uranus','Neptune'].map(k=>R('c'+k,k==='Neptune'?'Нептун и Плутон':`Цикълът на ${shortN(k)}`,lgPlG(k),false,`CYC:${k}`)).join('')));
+  }
+  if(t==='ecl'){
+    C.push(lgCard(++c,'Лунации и затъмнения (т. 4, урок 9)','Как се използват като часовник.',R('g','Лунации и затъмнения','',false,'MM4:lun')));
+  }
+  if(t==='sr'){
+    const S=MMX.sr; let ascS=null, sunH=null, natH=null, rise=[];
+    if(S&&n){ ascS=sgn(S.c.hs.asc); const sun=S.c.pts.find(x=>x.k==='Sun'); sunH=sun?AC.houseOf(sun.lon,S.c.hs.cusp):null; natH=AC.houseOf(norm(S.c.hs.asc+4),n.hs.cusp);
+      rise=S.c.pts.filter(x=>LG_P10.includes(x.k)&&(AC.houseOf(x.lon,S.c.hs.cusp)===1||Math.abs(dif(x.lon,S.c.hs.asc))<=5)).map(x=>x.k); }
+    const lun=S&&S.lunar;
+    C.push(lgCard(++c,lun?'Лунарът по Марч и Макевърс':'Соларът по Марч и Макевърс',`${SRC}, т. 4, ${lun?'урок 12':'урок 11'}.${S?` Асцендент ${vIn2(SIGNS[ascS])}; Слънцето в ${sunH} дом; върху Асцендента идва твоят натален ${natH} дом.`:''}`,
+      (lun?R('lr','Лунно завръщане – как се чете','',true,'MM4:lr'):'')+
+      R('g','Общи правила','',false,'MM4:sr')+R('d','Разпределение на планетите, ъгли, вмъкнати знаци','',false,'MM4:srdist')+R('nb','Общи бележки','',false,'MM4:srnotes')+
+      SIGNS.map((_,x)=>R('a'+x,`Асцендент на солара ${vIn2(SIGNS[x])}`,lgSgG(x),x===ascS,`SRA:${x}`)).join('')+
+      [1,2,3,4,5,6,7,8,9,10,11,12].map(x=>R('h'+x,`${x} дом в солара`,lgHG(x),x===sunH||x===natH,`SRH:${x}`)).join('')+
+      LG_P10.map(k=>R('r'+k,`Изгряващ ${shortN(k)}`,lgPlG(k),rise.includes(k),`SRR:${k}`)).join('')));
+  }
+  if(t==='syn'){
+    const Y=MMX.syn;
+    C.push(lgCard(++c,'Синастрия по Марч и Макевърс',`${SRC}, т. 5. Методика.`,met([['MM5:intro','Откъде да започнем'],['MM5:axis17','Оста 1/7'],['MM5:axis410','Оста 4/10'],['MM5:derived','Производни домове'],['MM5:seventh','Обещанието на 7 дом'],['MM5:fill','Празни домове, липси, сходства'],['MM5:asp','Аспекти между две карти'],['MM5:cfg','Конфигурации между две карти'],['MM5:comp','Композитна карта']])));
+    if(Y){ const aA=sgn(Y.nA.hs.asc), aB=sgn(Y.nB.hs.asc);
+      C.push(lgCard(++c,'Асцендент и Десцендент',`т. 5, урок 2. ${escapeHtml(Y.A)}: ${SIGNS[aA]}; ${escapeHtml(Y.B)}: ${SIGNS[aB]}.`,SIGNS.map((_,x)=>R('a'+x,`Асцендент ${SIGNS[x]} – Десцендент ${SIGNS[(x+6)%12]}`,lgSgG(x),x===aA||x===aB,`SYA:${x}`)).join('')));
+      const ov=(nX,nY,X,Yn)=>LG_P10.map(k=>{ const q=nX.pts.find(z=>z.k===k); if(!q) return ''; const h=AC.houseOf(q.lon,nY.hs.cusp); return R('o'+X.length+k,`${shortN(k)} на ${escapeHtml(X)} – в ${h} дом на ${escapeHtml(Yn)}`,lgPlG(k),true,`SYNP:${k}`).replace(' open',''); }).join('');
+      C.push(lgCard(++c,'Планетите в картата на другия','т. 5, урок 8. Отворете ред, за да прочетете значението за планетата.',ov(Y.nA,Y.nB,Y.A,Y.B)+ov(Y.nB,Y.nA,Y.B,Y.A)));
+      C.push(lgCard(++c,'Аспекти между двете карти по планети','т. 5, урок 9.',[...LG_P10,'Asc'].map(k=>R('x'+k,k==='Asc'?'Асцендент и MC':`Аспекти на ${shortN(k)}`,k==='Asc'?'':lgPlG(k),false,`SYNA:${k}`)).join('')));
+      const cusp=h=>{ const a=Y.nA.hs.cusp[h], b=Y.nB.hs.cusp[h]; return norm(a+dif(b,a)/2); }, cc=[0]; for(let h=1;h<=12;h++) cc.push(cusp(h));
+      const cp=LG_P10.map(k=>{ const a=Y.nA.pts.find(z=>z.k===k), b=Y.nB.pts.find(z=>z.k===k); if(!a||!b) return null; const m=norm(a.lon+dif(b.lon,a.lon)/2); return {k,m,h:AC.houseOf(m,cc)}; }).filter(Boolean);
+      const hs=new Set(cp.map(x=>x.h));
+      C.push(lgCard(++c,'Композитът по домове и планети','т. 5, уроци 14–15. Върховете са средни точки на двата комплекта върхове.',
+        cp.map(x=>R('cp'+x.k,`Композитен ${shortN(x.k)} ${vIn2(SIGNS[sgn(x.m)])}, в ${x.h} дом`,lgPlG(x.k),true,`CMP:${x.k}`).replace(' open','')).join('')+R('cpN','Възлите в композита','',false,'CMP:Node')+
+        [1,2,3,4,5,6,7,8,9,10,11,12].map(h=>R('ch'+h,`${h} дом в композита`,lgHG(h),hs.has(h),`CMH:${h}`).replace(' open','')).join('')));
+    }
+  }
+  if(t==='hor'){
+    C.push(lgCard(++c,'Хорар по Марч и Макевърс',`${SRC}, т. 6.`,met([['MM6:what','Какво е хорарът'],['MM6:rules','Основни правила'],['MM6:strict','Забрани за съждение'],['MM6:planets','Планетите в хорара'],['MM6:time','Време'],['MM6:rel','Въпроси за отношения'],['MM6:sale','Покупки и продажби'],['MM6:health','Въпроси за здраве'],['MM6:lost','Изгубени вещи'],['MM6:dir','Посоки по домове']])+
+      [1,2,3,4,5,6,7,8,9,10,11,12].map(h=>R('h'+h,`${h} дом в хорара`,lgHG(h),false,`HORH:${h}`)).join('')));
+  }
+  if(t==='hor'||t==='moon'){
+    C.push(lgCard(++c,'Избор на момент (електорална астрология)','т. 6, част 2.',met([['MM6:elect','Философия'],['MM6:erules','Общи правила'],['MM6:wed','Сватба'],['MM6:move','Преместване'],['MM6:prop','Покупка или продажба на имот'],['MM6:car','Покупка на кола'],['MM6:biz','Начало на бизнес'],['MM6:surg','Планирана медицинска процедура']])));
+  }
+  box.innerHTML=C.length?`<h3 class="mmh">Марч и Макевърс</h3>`+C.join(''):'';
+}
 // ---- Езикът на небето: допълнения (особени положения, върхове на домовете, синтез) ----
 const LG_P10=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto'];
 const LG_STARS=[['Difda',2.57],['Alpheratz',14.3],['Mirach',30.38],['Hamal',37.65],['Almach',44.22],['Algol',56.15],['Pleiades',59.98],['Aldebaran',69.78],['Rigel',76.82],['Bellatrix',80.93],['Capella',81.85],['Betelgeuze',88.73],['Alhena',99.08],['Sirius',104.07],['Castor',110.23],['Pollux',113.2],['Procyon',115.77],['Regulus',149.82],['Denebola',171.6],['Spica',203.83],['Arcturus',204.22],['Acrux',221.85],['NorthScale',229.35],['Agena',233.78],['Toliman',239.47],['Antares',249.75],['Vega',285.3],['Altair',301.77],['Fomalhaut',333.85],['Achernar',345.3],['Markab',353.47],['Scheat',359.37]];
@@ -11629,6 +11710,7 @@ function runSR(){
   $('srMeta').innerHTML=`${ref}<dt>Точен момент (UT)</dt><dd>${moment.toISOString().replace('T',' ').slice(0,19)}</dd><dt>Местно (${dispTz})</dt><dd>${fmtDT(moment,true)}</dd><dt>Място</dt><dd>${lat.toFixed(4)}, ${lon.toFixed(4)}</dd><dt>ASC в натален дом</dt><dd>${natHouse(c.hs.asc)}</dd><dt>MC в натален дом</dt><dd>${natHouse(c.hs.mc)}</dd>`;
   $('srTable').innerHTML=posTable(c,[{title:'Натален дом', f:q=>natHouse(q.lon)},{title:'Аспекти към натала (до 2°)', f:q=>aspTo(n,q.lon,2), left:true}]);
   $('srCusps').innerHTML=cuspTable(c);
+  (window.MMX=window.MMX||{}).sr={c,lunar}; setTimeout(()=>{ try{ if(tab==='sr') mmPanel('sr'); }catch(e){} },0);
   wheel($('srWheel'), c, $('srOuter').checked ? {outer:{pts:n.pts.filter(x=>x.k!=='Lilith').map(x=>({k:x.k,lon:x.lon,spd:x.spd}))}, orb:2} : {});
   $('srLegend').hidden=!$('srOuter').checked;
 }
@@ -11702,6 +11784,7 @@ function runPD(){
   const pr=progAt(n,target,$('pdMc').value), dr=dirAt(n,target,kind);
   const natHouse=l=>AC.houseOf(l,n.hs.cusp);
   const pSun=pr.pts[0].lon, pMoon=pr.pts[1].lon;
+  (window.MMX=window.MMX||{}).pd={pr,dr,n}; setTimeout(()=>{ try{ if(tab==='pd') mmPanel('pd'); }catch(e){} },0);
   $('pgMeta').innerHTML=`<dt>Възраст</dt><dd>${pr.ageY.toFixed(2)} г.</dd><dt>Прогресивна дата</dt><dd>${pr.pd.toISOString().replace('T',' ').slice(0,16)} UT</dd><dt>Лунна фаза</dt><dd style="font-family:var(--f-body)">${phaseName(pMoon-pSun)} (${Math.round(norm(pMoon-pSun))}°)</dd>`;
   $('pgTable').innerHTML=`<thead><tr><th class="t l">Прогр.</th><th class="t">Позиция</th><th class="t">Натален дом</th><th class="t l">Аспекти към натала</th></tr></thead><tbody>`+pr.pts.map(x=>`<tr><td class="l">${PN(x.k)}</td><td class="${x.spd<0?'rx':''}">${L(x.lon)}${x.spd<0?' R':''}</td><td>${natHouse(x.lon)}</td><td class="l">${aspTo(n,x.lon,orb)}</td></tr>`).join('')+'</tbody>';
   const which=$('pdOuter').value;
@@ -12132,6 +12215,7 @@ function runSyn(){
     return `<tr><td class="l">${nameCell(a.k)}</td><td>${L(m)}</td><td class="l" style="font-family:var(--f-body);white-space:normal">${t}</td></tr>`;
   }).join('')+'</tbody>';
   synText=lines.join('\n');
+  (window.MMX=window.MMX||{}).syn={nA,nB,A,B}; setTimeout(()=>{ try{ if(tab==='syn') mmPanel('syn'); }catch(e){} },0);
   synRel(pA,pB,nA,nB,A,B);
 }
 $('synB').onchange=()=>{ store.set('synB',$('synB').value); runSyn(); };
