@@ -7728,6 +7728,7 @@ const SLOW_ORDER=['Pluto','Neptune','Uranus','Chiron','Saturn','Jupiter','Node',
 const TR_KEYS=['Sun','Mercury','Venus','Mars','Jupiter','Saturn','Chiron','Uranus','Neptune','Pluto','Node'];
 const PGEN=k=>k==='Sun'?'n':['Moon','Venus','Lilith'].includes(k)?'f':'m';
 const gw=(w,k)=>{ const g=PGEN(k); if(g==='m') return w; const F=g==='f'; if(/^[Тт]воят$/.test(w)) return w.slice(0,3)+(F?'ята':'ето'); if(/ния$/.test(w)) return w.slice(0,-3)+(F?'ната':'ното'); if(/ен$/.test(w)) return w.slice(0,-2)+'н'+(F?'а':'о'); if(/щ$/.test(w)) return w+(F?'а':'о'); return w; };
+const selenaLon=d=>{ const T=(d.getTime()/864e5+2440587.5-2451545)/36525; return norm(242.2205555+5143.5418158*T+1.3969713*T); };
 const shortN = k => k==='ASC'?'Асцендент':k==='MC'?'MC':BY[k].n.replace(' (истински)','').replace(' (средна)','');
 const nameCell = k => `${PN(k)} <span style="font-family:var(--f-body)">${shortN(k)}</span>`;
 const aspCell = a => { const x=aspOf(a); return `<span class="pg ${aspCls(a)}">${g(x.g)}</span> <span style="font-family:var(--f-body)">${x.n}</span>`; };
@@ -10746,6 +10747,11 @@ function runLilith(){
     <li><b>Кога:</b> ${nextR?`следващ възврат ${fmtD(nextR)}`:''}${tr.length?`; най-близък транзит ${fmtD(tr[0].d)}`:''}.</li></ul>
     <p>Най-трудно се разпознава не изкушението, а оправданието: контролът, наречен „грижа“, ревността, наречена „любов“, отмъщението, наречено „справедливост“. Лилит не е присъда, а място за честност към себе си.</p>
     ${KBL&&KBL.postEnd?det('От поста „Лошата карма на Лилит“',par([KBL.postIntro,KBL.postEnd])):''}`,'Кое мое качество, с което се гордея, понякога струва скъпо на другите?'));
+  { const has=k=>lgNotes(k).length>0, sl=selenaLon(n.date), ss=sgn(sl), sh=noT?null:AC.houseOf(sl,n.hs.cusp);
+    if(has('P:Lilith')) H.push(card('Черната Луна в моите бележки','От таблиците от курса.',lgNotesHtml('P:Lilith'),''));
+    H.push(card('Бялата Луна (Селена)','Втория фокус на лунната орбита; обикаля зодиака за около 7 години (П. Глоба). Изчислено по елементите на Swiss Ephemeris.',
+      `<div class="sgbs">${sgBadge(ss)}${noT?'':plBadge(String(sh),sh+' дом','#7a7a99')}</div><p>Бяла Луна <b>${vIn2(SIGNS[ss])} ${Math.floor(sl%30)}°</b>${noT?'':`, <b>${sh} дом</b> (${hA(sh)})`}. Противоположната точка на Черната Луна по смисъл: къде получаваме светла подкрепа, когато следваме своя път.</p>`+lgNotesHtml('P:Selena')+lgNotesHtml('PS:Selena:'+ss)+(sh?lgNotesHtml('PH:Selena:'+sh):''),''));
+  }
   $('lilOut').innerHTML=H.join('');
 }
 
@@ -11028,8 +11034,8 @@ function mmPanel(t){
 }
 // ---- Езикът на небето: допълнения (особени положения, върхове на домовете, синтез) ----
 const LG_P10=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto'];
-const LG_STARS=[['Difda',2.57],['Alpheratz',14.3],['Mirach',30.38],['Hamal',37.65],['Almach',44.22],['Algol',56.15],['Pleiades',59.98],['Aldebaran',69.78],['Rigel',76.82],['Bellatrix',80.93],['Capella',81.85],['Betelgeuze',88.73],['Alhena',99.08],['Sirius',104.07],['Castor',110.23],['Pollux',113.2],['Procyon',115.77],['Regulus',149.82],['Denebola',171.6],['Spica',203.83],['Arcturus',204.22],['Acrux',221.85],['NorthScale',229.35],['Agena',233.78],['Toliman',239.47],['Antares',249.75],['Vega',285.3],['Altair',301.77],['Fomalhaut',333.85],['Achernar',345.3],['Markab',353.47],['Scheat',359.37]];
-const LG_STN={NorthScale:'Северна везна (Зубенешамали)',Toliman:'Толиман (Бунгула)',Pleiades:'Плеяди',Betelgeuze:'Бетелгейзе',Algol:'Алгол'};
+const LG_STARS=[['Difda',2.57],['Polaris',88.57],['Canopus',104.96],['Mizar',165.7],['Alpheratz',14.3],['Mirach',30.38],['Hamal',37.65],['Almach',44.22],['Algol',56.15],['Pleiades',59.98],['Aldebaran',69.78],['Rigel',76.82],['Bellatrix',80.93],['Capella',81.85],['Betelgeuze',88.73],['Alhena',99.08],['Sirius',104.07],['Castor',110.23],['Pollux',113.2],['Procyon',115.77],['Regulus',149.82],['Denebola',171.6],['Spica',203.83],['Arcturus',204.22],['Acrux',221.85],['NorthScale',229.35],['Agena',233.78],['Toliman',239.47],['Antares',249.75],['Vega',285.3],['Altair',301.77],['Fomalhaut',333.85],['Achernar',345.3],['Markab',353.47],['Scheat',359.37]];
+const LG_STN={Polaris:'Полярна звезда',Canopus:'Канопус',Mizar:'Мицар',NorthScale:'Северна везна (Зубенешамали)',Toliman:'Толиман (Бунгула)',Pleiades:'Плеяди',Betelgeuze:'Бетелгейзе',Algol:'Алгол'};
 const LG_PATN={splash:'Пръски',locomotive:'Локомотив',bowl:'Купа',bundle:'Сноп',seesaw:'Люлка',bucket:'Кофа',fan:'Ветрило',tripod:'Статив',wheelbarrow:'Ръчна количка'};
 const LG_CFGN={grandcross:'Голям кръст',tsquare:'Т-квадрат',stellium:'Стелиум',yod:'Йод',grandtrine:'Голям тригон',grandsextile:'Голям секстил',kite:'Хвърчило',boomerang:'Бумеранг',mystic:'Мистичен правоъгълник'};
 const LG_HGR=['живота (1, 5, 9)','материята (2, 6, 10)','отношенията (3, 7, 11)','завършека (4, 8, 12)'];
@@ -11092,6 +11098,8 @@ function runLangSy(){ const N=lgNatal(), {p,n,noT,P}=N, F=lgFacts(N), E=escapeHt
       L.push(`<b>Вертекс:</b> ${SIGNS[sgn(vx)]} ${Math.floor(vx%30)}°, ${vh} дом (Антивертекс: ${SIGNS[sgn(vx+180)]} ${Math.floor(norm(vx+180)%30)}°) – потенциал за растеж чрез другите в темата на дома.`); } }
   C.push(lgCard(++c,'Общ преглед на картата','Първата стъпка на тълкуването: картината като цяло, преди планета по планета (Марч и Макевърс). Изчислено за избрания профил.',`<ul class="ntul">${L.map(x=>`<li>${x}</li>`).join('')}</ul>`+F.stars.map(x=>`<p style="margin:10px 0 0"><b>${LG_STN[x.s]||x.s}</b></p>`+lgNotesHtml('STAR:'+x.s)).join('')));
   const M=[['MET:overview','Общият преглед'],['MET:steps','Стъпки на тълкуването'],['MET:lack','Липси и компенсации'],['MET:sig','Сигнатура и подсигнатура'],['MET:cr','Управителят на картата'],['MET:mr','Взаимна рецепция'],['MET:fd','Краен диспозитор и планета във фокус'],['MET:rx','Ретроградни планети'],['MET:rxfacts','Факти за движението'],['MET:int','Интерсептирани знаци'],['MET:unasp','Планета без аспекти'],['MET:angasp','Аспекти към Асцендента и MC'],['MET:sc','Знакът на върха на дома'],['MET:scm','Как се тълкува върхът на дома'],['MET:dec','Деканати'],['MET:crit','Критични градуси'],['MET:fs','Неподвижни звезди'],['MET:orient','Ориентална планета'],['MET:prenat','Пренатално затъмнение'],['MET:vertex','Вертекс'],['MET:lots','Арабски жребии'],['MET:rulers','Управителите на домовете'],['MET:methods','Изкуството на тълкуването'],['MET:health','Грижа за здравето'],['MET:looks','Външният вид'],['MET:relations','Отношения с другите'],['MET:career','Способности и професия'],['MET:aspphil','Философия на аспектите (лекция)'],['MET:asplevels','Нива на проявление на аспектите'],['MET:aspmath','Математиката на аспектите'],['MET:orbs','Орбиси (моята таблица)'],['MET:aspstrength','Сила на аспектите'],['MET:minoraspects','Минорни аспекти'],['MET:combust','Изгорени планети и казими'],['MET:karmicasp','Кармични аспекти (лекция)'],['MET:saturncyc','Сатурн и транссатурновите планети (лекция)'],['MET:dignity','Достойнства: трон, заточение, екзалтация, падение'],['MET:signnature','Природа и качества на знаците'],['MET:rising','Изгряващата планета и управителите'],['MET:siblings','Братя и сестри в картата'],['MET:children','Децата в картата'],['MET:rod','Родова астрология'],['MET:hermetic','Херметичните принципи'],['MET:mynotes','Мои бележки']];
+  { const BGS={Difda:'Дифда',Alpheratz:'Алферац',Hamal:'Хамал',Almach:'Алмак',Capella:'Капела',Alhena:'Алхена',Castor:'Кастор',Pollux:'Полукс',Denebola:'Денебола',Acrux:'Акрукс',Agena:'Агена',Altair:'Алтаир',Fomalhaut:'Фомалхаут',Achernar:'Ахернар',Markab:'Маркаб',Scheat:'Шеат',Arcturus:'Арктур',Regulus:'Регул',Rigel:'Ригел',Sirius:'Сириус',Aldebaran:'Алдебаран',Antares:'Антарес',Spica:'Спика',Vega:'Вега',Bellatrix:'Белатрикс',Mirach:'Мирах',Procyon:'Процион'}, SN=s=>LG_STN[s]||BGS[s]||s, ks=LG_STARS.map(x=>x[0]).filter(x=>lgNotes('STAR:'+x).length), mine=new Set((F.stars||[]).map(x=>x.s));
+    if(ks.length) C.push(lgCard(++c,'Неподвижни звезди','Бележките ти за звездите. Маркирани са тези в съвпад (до 1°) с планета или ъгъл при теб.',ks.map(x=>lgRow('lgst'+x,SN(x),'',mine.has(x),'','STAR:'+x,false)).join(''))); }
   C.push(lgCard(++c,'Методика','Правилата, по които се чете картата. Текстовете са от бележките ти по книгите.',M.map(([k,t],i)=>lgRow('lgmet'+i,t,'',false,'',k,false)).join('')));
   if(!noT&&F.crH) C.push(lgCard(++c,`Управителят на картата в ${F.crH} дом`,'',lgNotesHtml('CR:'+F.crH,true)));
   $('lsyOut').innerHTML=C.join(''); }
@@ -11278,6 +11286,9 @@ function runChiron(){
     <li><b>Кога:</b> ${nx?`${nx.t} ${fmtD(nx.d)}`:'цикълът е завършен'}${tr.length?`; най-близък транзит ${fmtD(tr[0].d)}`:''}.</li></ul>
     <p>Раната на Хирон не изчезва и не е нужно да изчезне. Тя става мястото, от което разбираш другите най-добре.</p>
     ${KBC&&KBC.greene?det('Лиз Грийн: „Митът на индивидуалното пътешествие“ (откъс)',par([KBC.greene])):''}`,'Каква болка от миналото днес ми помага да разбирам другите?'));
+  { const has=k=>lgNotes(k).length>0;
+    if(has('P:Chiron')||has('PS:Chiron:'+D.s)) H.push(card('Хирон в моите бележки','От таблиците от курса.',lgNotesHtml('P:Chiron')+(has('PS:Chiron:'+D.s)?`<h4 class="hmh">Хирон ${vIn2(SIGNS[D.s])}</h4>`+lgNotesHtml('PS:Chiron:'+D.s):'')+(!noT&&has('PH:Chiron:'+D.h)?`<h4 class="hmh">Хирон в ${D.h} дом</h4>`+lgNotesHtml('PH:Chiron:'+D.h):''),''));
+  }
   $('chiOut').innerHTML=H.join('');
 }
 
