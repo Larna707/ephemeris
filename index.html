@@ -10911,7 +10911,7 @@ function lgNotes(key){ const L=(KB.LANG&&KB.LANG[key])||[]; return L; }
 function lgNotesHtml(key,always){ const L=lgNotes(key), E=escapeHtml;
   if(!L.length) return always?'<p class="lgnone">Още няма бележки от курса и книгите.</p>':'';
   return `<div class="lgnotes">${L.map(x=>`<div class="lgnote"><p>${E(x.t).replace(/\n/g,'</p><p>')}</p>${x.src?`<span class="lgsrc">${E(x.src)}</span>`:''}</div>`).join('')}</div>`; }
-const lgCnt=key=>lgNotes(key).length;
+const lgCnt=key=>{ let c=lgNotes(key).length; if(key.startsWith('PP:')){ const [,x,y]=key.split(':'); [0,60,90,120,180,150].forEach(A=>c+=lgNotes(`PPA:${x}:${y}:${A}`).length); } return c; };
 function lgNatal(){ const p=active(), n=natalOf(p), noT=!!store.get('notime_'+p.id,false), P=k=>n.pts.find(x=>x.k===k);
   const rulOf=k=>noT?[]:[1,2,3,4,5,6,7,8,9,10,11,12].filter(h=>RUL_MOD[sgn(n.hs.cusp[h])]===k||(RUL_TRAD[sgn(n.hs.cusp[h])]===k&&RUL_MOD[sgn(n.hs.cusp[h])]!==k));
   let asp=[]; try{ asp=courseAspects(n); }catch(e){}
