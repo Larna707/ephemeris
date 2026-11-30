@@ -10988,6 +10988,17 @@ function mmPanel(t){
       ['Moon','Mercury','Venus','Sun','Mars'].map(k=>R('p'+k,`${gw('Транзитен',k)} ${shortN(k)}`,lgPlG(k),false,`TRP:${k}`)).join('')+
       pos.map(x=>R('p'+x.k,`${gw('Транзитен',x.k)} ${shortN(x.k)}${x.h?` – сега в твоя ${x.h} дом`:''}`,lgPlG(x.k),!!x.h,`TRP:${x.k}`).replace(' open','')).join('')));
   }
+  if(t==='tr'&&n&&(has('TRSH:1')||has('TRSA:Sun'))){
+    const now=new Date(), to=new Date(now.getTime()+2*365.25*864e5); let sl=null; try{ sl=AC.lon('Saturn',AC.T(now)); }catch(e){}
+    const sh=sl!=null?AC.houseOf(sl,n.hs.cusp):null, K=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto'], hits=[];
+    K.forEach(k=>{ const q=n.pts.find(x=>x.k===k); if(!q) return; [0,90,180,120,60].forEach(A=>{ try{ AC.transitHits('Saturn',q.lon,A,now,to).forEach(h=>hits.push({k,A,d:h.date})); }catch(e){} }); });
+    hits.sort((x,y)=>x.d-y.d); const hk=new Set(hits.map(x=>x.k));
+    C.push(lgCard(++c,'Транзитният Сатурн',`Е. Съливан, „Транзитите на Сатурн“, и Б. Тиърни, „12-те лица на Сатурн“.${sh?` Сега Сатурн е ${vIn2(SIGNS[sgn(sl)])}, в твоя <b>${sh} дом</b>.`:''}`,
+      (hits.length?`<p><b>Аспекти към рождените планети в следващите 2 години:</b> ${hits.slice(0,12).map(x=>`${fmtD(x.d)} – ${aspOf(x.A).n} ${x.k==='Saturn'?'с рождения Сатурн':({Sun:'със Слънцето',Moon:'с Луната'}[x.k]||mdS(x.k)+' '+yrPN(x.k))}`).join('; ')}.</p>`:'')+
+      R('ss','Транзитите на Сатурн като пътешествие','',false,'MET:satsul')+
+      [10,11,12,1,2,3,4,5,6,7,8,9].map(h=>R('sh'+h,`Сатурн през ${h} дом`,lgHG(h),h===sh,`TRSH:${h}`).replace(h===sh?'@@':' open','')).join('')+
+      K.map(k=>R('sa'+k,k==='Saturn'?'Сатурн – рожденият Сатурн (завръщания)':`Сатурн – ${shortN(k)}`,lgPlG(k),hk.has(k),`TRSA:${k}`).replace(' open','')).join('')));
+  }
   if(t==='cyc'){
     C.push(lgCard(++c,'Цикли (т. 4, урок 10)','Четирите етапа от Асцендента до Асцендента.',R('g','Цикли – общо','',false,'MM4:cyc')+
       ['Mars','Jupiter','Saturn','Uranus','Neptune'].map(k=>R('c'+k,k==='Neptune'?'Нептун и Плутон':`Цикълът на ${shortN(k)}`,lgPlG(k),false,`CYC:${k}`)).join('')));
@@ -11014,6 +11025,11 @@ function mmPanel(t){
       C.push(lgCard(++c,'Асцендент и Десцендент',`т. 5, урок 2. ${escapeHtml(Y.A)}: ${SIGNS[aA]}; ${escapeHtml(Y.B)}: ${SIGNS[aB]}.`,SIGNS.map((_,x)=>R('a'+x,`Асцендент ${SIGNS[x]} – Десцендент ${SIGNS[(x+6)%12]}`,lgSgG(x),x===aA||x===aB,`SYA:${x}`)).join('')));
       const ov=(nX,nY,X,Yn)=>LG_P10.map(k=>{ const q=nX.pts.find(z=>z.k===k); if(!q) return ''; const h=AC.houseOf(q.lon,nY.hs.cusp); return R('o'+X.length+k,`${shortN(k)} на ${escapeHtml(X)} – в ${h} дом на ${escapeHtml(Yn)}`,lgPlG(k),true,`SYNP:${k}`).replace(' open',''); }).join('');
       C.push(lgCard(++c,'Планетите в картата на другия','т. 5, урок 8. Отворете ред, за да прочетете значението за планетата.',ov(Y.nA,Y.nB,Y.A,Y.B)+ov(Y.nB,Y.nA,Y.B,Y.A)));
+      { const S=[], chk=(nX,nY,X,Yn)=>{ const st=nX.pts.find(z=>z.k==='Saturn'); if(!st) return; LG_P10.forEach(k=>{ const q=nY.pts.find(z=>z.k===k); if(!q) return; [0,60,90,120,180].forEach(A=>{ const o=Math.abs(Math.abs(dif(st.lon,q.lon))-A); if(o<=(A===0||A===180?6:5)) S.push({k,A,o,t:`Сатурн на ${escapeHtml(X)} – ${aspOf(A).n} ${mdS(k)} ${shortN(k)} на ${escapeHtml(Yn)} (${o.toFixed(1)}°)`}); }); }); };
+        chk(Y.nA,Y.nB,Y.A,Y.B); chk(Y.nB,Y.nA,Y.B,Y.A); const sk=new Set(S.map(x=>x.k));
+        if(has('MM5:satsyn')) C.push(lgCard(++c,'Сатурн в синастрията','Лиз Грийн, „Сатурн. Нов поглед към Стария дявол“, гл. 6.',
+          (S.length?`<ul class="ntul">${S.map(x=>`<li>${x.t}</li>`).join('')}</ul>`:'<p>Няма тесни аспекти на Сатурн между двете карти.</p>')+R('sg','Как се чете Сатурн между двама','',false,'MM5:satsyn')+
+          [...LG_P10].map(k=>R('sy'+k,k==='Saturn'?'Сатурн – Сатурн':`Сатурн – ${shortN(k)}`,lgPlG(k),sk.has(k),`SYNS:${k}`).replace(' open','')).join(''))); }
       C.push(lgCard(++c,'Аспекти между двете карти по планети','т. 5, урок 9.',[...LG_P10,'Asc'].map(k=>R('x'+k,k==='Asc'?'Асцендент и MC':`Аспекти на ${shortN(k)}`,k==='Asc'?'':lgPlG(k),false,`SYNA:${k}`)).join('')));
       const cusp=h=>{ const a=Y.nA.hs.cusp[h], b=Y.nB.hs.cusp[h]; return norm(a+dif(b,a)/2); }, cc=[0]; for(let h=1;h<=12;h++) cc.push(cusp(h));
       const cp=LG_P10.map(k=>{ const a=Y.nA.pts.find(z=>z.k===k), b=Y.nB.pts.find(z=>z.k===k); if(!a||!b) return null; const m=norm(a.lon+dif(b.lon,a.lon)/2); return {k,m,h:AC.houseOf(m,cc)}; }).filter(Boolean);
