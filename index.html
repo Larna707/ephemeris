@@ -486,6 +486,7 @@ body.rpprint{padding:16px;max-width:900px;margin:0 auto}
       <button role="tab" data-tab="lsg">Знаци</button>
       <button role="tab" data-tab="lhs">Домове</button>
       <button role="tab" data-tab="las">Аспекти</button>
+      <button role="tab" data-tab="lsy">Синтез на картата</button>
     </div></div>
    </div>
    <div class="tcol">
@@ -986,6 +987,14 @@ body.rpprint{padding:16px;max-width:900px;margin:0 auto}
       <h2 class="nrs">Аспекти</h2>
       <p class="int-hint">Аспектите са граматиката: как планетите разговарят помежду си.</p>
       <div id="lasOut"></div>
+    </div>
+  </section>
+
+  <section id="tab-lsy" role="tabpanel" hidden>
+    <div class="panel">
+      <h2 class="nrs">Синтез на картата</h2>
+      <p class="int-hint">Как се събира всичко в едно: общ преглед на картата и правилата на тълкуването. Тук ще се натрупва и методиката от следващите книги.</p>
+      <div id="lsyOut"></div>
     </div>
   </section>
 
@@ -8527,7 +8536,7 @@ INTX.initUI();
 
 
 // =============== TABS ===============
-const TABS=['eph','moon','ecl','herm','med','apsy','rul','lots','karma','lil','chi','rp','chart','nt','pr','ps','yr','ai','dh','sky','an','tr','pass','hs','sr','pd','dir','kw','syn','hor','rect','cyc','gc','jr','lpl','lsg','lhs','las'];
+const TABS=['eph','moon','ecl','herm','med','apsy','rul','lots','karma','lil','chi','rp','chart','nt','pr','ps','yr','ai','dh','sky','an','tr','pass','hs','sr','pd','dir','kw','syn','hor','rect','cyc','gc','jr','lpl','lsg','lhs','las','lsy'];
 tab = store.get('tab','eph'); if (!TABS.includes(tab)) tab='eph';
 function showTab(t){
   tab=t; store.set('tab',t);
@@ -8560,6 +8569,7 @@ function render(){
   else if (tab==='lsg') runLangSg();
   else if (tab==='lhs') runLangHs();
   else if (tab==='las') runLangAs();
+  else if (tab==='lsy') runLangSy();
   else if (tab==='gc') runGC();
   else if (tab==='rp') initReport();
   else if (tab==='syn') runSyn();
@@ -10923,6 +10933,68 @@ const lgSgG=s=>`<span class="lgg" style="--lc:${SG_EL[s%4]}">${HSG[s]}</span>`;
 const lgHG=h=>`<span class="lgg lgh">${h}</span>`;
 function lgCard(n,t,m,b,cls){ return `<article class="hmcard"><div class="hmnum lgnum ${cls||''}">${n}</div><div class="hmbody"><h3>${t}</h3>${m?`<p class="hmmotto">${m}</p>`:''}${b}</div></article>`; }
 function lgBind(root,attr,storeKey,fn){ root.querySelectorAll(`[data-${attr}]`).forEach(b=>b.onclick=()=>{ store.set(storeKey,b.dataset[attr]); fn(); const t=root.querySelector('.lgsel'); if(t) t.scrollIntoView({block:'start',behavior:'smooth'}); }); }
+// ---- Езикът на небето: допълнения (особени положения, върхове на домовете, синтез) ----
+const LG_P10=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto'];
+const LG_STARS=[['Difda',2.57],['Alpheratz',14.3],['Mirach',30.38],['Hamal',37.65],['Almach',44.22],['Algol',56.15],['Pleiades',59.98],['Aldebaran',69.78],['Rigel',76.82],['Bellatrix',80.93],['Capella',81.85],['Betelgeuze',88.73],['Alhena',99.08],['Sirius',104.07],['Castor',110.23],['Pollux',113.2],['Procyon',115.77],['Regulus',149.82],['Denebola',171.6],['Spica',203.83],['Arcturus',204.22],['Acrux',221.85],['NorthScale',229.35],['Agena',233.78],['Toliman',239.47],['Antares',249.75],['Vega',285.3],['Altair',301.77],['Fomalhaut',333.85],['Achernar',345.3],['Markab',353.47],['Scheat',359.37]];
+const LG_STN={NorthScale:'Северна везна (Зубенешамали)',Toliman:'Толиман (Бунгула)',Pleiades:'Плеяди',Betelgeuze:'Бетелгейзе',Algol:'Алгол'};
+const LG_PATN={splash:'Пръски',locomotive:'Локомотив',bowl:'Купа',bundle:'Сноп',seesaw:'Люлка',bucket:'Кофа',fan:'Ветрило',tripod:'Статив',wheelbarrow:'Ръчна количка'};
+const LG_CFGN={grandcross:'Голям кръст',tsquare:'Т-квадрат',stellium:'Стелиум',yod:'Йод',grandtrine:'Голям тригон',grandsextile:'Голям секстил',kite:'Хвърчило',boomerang:'Бумеранг',mystic:'Мистичен правоъгълник'};
+const LG_HGR=['живота (1, 5, 9)','материята (2, 6, 10)','отношенията (3, 7, 11)','завършека (4, 8, 12)'];
+const LG_HTY=h=>[1,4,7,10].includes(h)?0:[2,5,8,11].includes(h)?1:2;
+const LG_SUBH=[[1,10,7,4],[5,2,11,8],[9,6,3,12]];
+function lgFacts(N){ const {n,noT,P}=N, pl=LG_P10.map(k=>P(k)).filter(Boolean), F={};
+  F.asp10=N.asp.filter(a=>LG_P10.includes(a.a)&&LG_P10.includes(a.b));
+  F.unasp=LG_P10.filter(k=>P(k)&&!F.asp10.some(a=>a.a===k||a.b===k));
+  F.noA=[0,60,90,120,180,150].filter(A=>!F.asp10.some(a=>a.asp===A));
+  F.rx=LG_P10.filter(k=>P(k)&&P(k).spd<0);
+  F.el=[0,1,2,3].map(e=>pl.filter(q=>sgn(q.lon)%4===e).length); F.md=[0,1,2].map(m=>pl.filter(q=>sgn(q.lon)%3===m).length);
+  const mx=(arr,tie)=>{ const m=Math.max(...arr), i=arr.map((v,j)=>v===m?j:-1).filter(j=>j>=0); return i.length===1?i[0]:(tie!=null&&i.includes(tie)?tie:null); };
+  const as=noT?null:sgn(n.hs.asc); F.sigE=mx(F.el,as!=null?as%4:null); F.sigM=mx(F.md,as!=null?as%3:null);
+  F.sig=(F.sigE!=null&&F.sigM!=null)?[0,1,2,3,4,5,6,7,8,9,10,11].find(s=>s%4===F.sigE&&s%3===F.sigM):null;
+  if(!noT){ F.ht=[0,1,2].map(t=>pl.filter(q=>LG_HTY(q.house)===t).length); F.hg=[0,1,2,3].map(g=>pl.filter(q=>(q.house-1)%4===g).length);
+    const t=mx(F.ht), g=mx(F.hg); F.sub=(t!=null&&g!=null)?LG_SUBH[t][g]:null;
+    const cs=[1,2,3,4,5,6,7,8,9,10,11,12].map(h=>sgn(n.hs.cusp[h])); F.intS=[0,1,2,3,4,5,6,7,8,9,10,11].filter(s=>!cs.includes(s));
+    F.intP=LG_P10.filter(k=>P(k)&&F.intS.includes(sgn(P(k).lon))); F.link=[1,2,3,4,5,6,7,8,9,10,11,12].filter(h=>cs[h-1]===cs[h%12]);
+    F.above=pl.filter(q=>q.house>=7).length; F.east=pl.filter(q=>q.house>=10||q.house<=3).length;
+    F.cr=RUL_MOD[as]; F.crH=P(F.cr)?P(F.cr).house:null; }
+  F.mr=[]; LG_P10.forEach((a,i)=>LG_P10.slice(i+1).forEach(b=>{ const A=P(a),B=P(b); if(!A||!B) return; if(DOMICILE[b]&&DOMICILE[a]&&DOMICILE[b].includes(sgn(A.lon))&&DOMICILE[a].includes(sgn(B.lon))) F.mr.push([a,b]); }));
+  const dig=LG_P10.filter(k=>P(k)&&DOMICILE[k]&&DOMICILE[k].includes(sgn(P(k).lon)));
+  F.fd=null; if(dig.length===1&&!F.mr.length){ const R=k=>RUL_MOD[sgn(P(k).lon)]; if(LG_P10.every(k=>{ let x=k,g=0; while(x!==dig[0]&&g<12){ x=R(x); g++; } return x===dig[0]; })) F.fd=dig[0]; }
+  const deg=l=>l%30, CR=[[0,13,26],[9,21],[4,17]];
+  F.crit=[...LG_P10.map(k=>[k,P(k)&&P(k).lon]),...(noT?[]:[['ASC',n.hs.asc],['MC',n.hs.mc]])].filter(x=>x[1]!=null&&CR[sgn(x[1])%3].some(d=>Math.abs(deg(x[1])-d-0.5)<=1));
+  const yr=n.date.getUTCFullYear(), pre=(yr-1999)*50.29/3600;
+  F.stars=[]; [...LG_P10.map(k=>[k,P(k)&&P(k).lon]),...(noT?[]:[['ASC',n.hs.asc],['MC',n.hs.mc]])].forEach(([k,l])=>{ if(l==null) return; LG_STARS.forEach(([s,L])=>{ const o=Math.abs(dif(l,norm(L+pre))); if(o<=1) F.stars.push({k,s,o}); }); });
+  F.dec=[['Sun',P('Sun').lon],['Moon',P('Moon').lon],...(noT?[]:[['ASC',n.hs.asc]])].map(([k,l])=>{ const s=sgn(l), d=Math.floor((l%30)/10), ds=(s+4*d)%12; return {k,s,d,ds}; });
+  return F; }
+const lgNm2=k=>k==='ASC'?'Асцендентът':k==='MC'?'MC':cap(lgNm(k));
+// особени положения на планета
+function lgSpecial(k,N,F){ const {P,noT}=N, me=P(k); if(k==='Node'){ const h=me&&!noT?((me.house-1)%6)+1:null;
+    return [1,2,3,4,5,6].map(x=>lgRow('lgnax'+x,`Ос на възлите ${x} – ${x+6} дом`,lgHG(x),x===h,'',`NAX:${x}`,x===h)).join(''); }
+  const rows=[], A=(id,t,mine,key,body)=>rows.push(lgRow(id,t,'',mine,body||'',key,mine));
+  A('lgrx','Ретрограден '+shortN(k),F.rx.includes(k),'RX:'+k); A('lguna',shortN(k)+' без мажорни аспекти',F.unasp.includes(k),'UNA:'+k); if(!noT) A('lgint',shortN(k)+' във вмъкнат знак',(F.intP||[]).includes(k),'INT:'+k);
+  if(!noT){ ['ASC','MC'].forEach(ang=>{ const L=ang==='ASC'?N.n.hs.asc:N.n.hs.mc, my=me?[0,60,90,120,180,150].find(A2=>Math.abs(Math.abs(dif(me.lon,L))-A2)<=(A2===150?2:A2===0?8:6)):null, kind=my==null?null:my===0?'c':(my===60||my===120)?'s':'h';
+    [['c','съвпад'],['s','тригон или секстил'],['h','квадрат, опозиция или квинконс']].forEach(([kk,lab])=>A('lgpx'+ang+kk,`${shortN(k)} – ${lab} с ${ang==='ASC'?'Асцендента':'MC'}`,kind===kk,`PX:${k}:${ang}:${kk}`)); }); }
+  return rows.join(''); }
+
+// ---- Синтез на картата ----
+function runLangSy(){ const N=lgNatal(), {n,noT,P}=N, F=lgFacts(N), E=escapeHtml; let c=0; const C=[];
+  const li=(t,key)=>`<li>${t}${key&&lgCnt(key)?lgNotesHtml(key):''}</li>`;
+  const L=[];
+  if(!noT){ L.push(`<b>Хоризонт и меридиан:</b> над хоризонта ${F.above}, под него ${10-F.above}; на изток ${F.east}, на запад ${10-F.east}. ${F.above>=7?'Повече планети горе: обективност и насоченост навън.':F.above<=3?'Повече планети долу: субективност, вглъбяване.':'Равновесие между вътрешното и външното.'} ${F.east>=7?'Изток: човек сам определя съдбата си.':F.east<=3?'Запад: много зависи от другите и от отношенията.':''}`); }
+  L.push(`<b>Стихии:</b> огън ${F.el[0]}, земя ${F.el[1]}, въздух ${F.el[2]}, вода ${F.el[3]}; <b>кръстове:</b> кардинален ${F.md[0]}, фиксиран ${F.md[1]}, мутабилен ${F.md[2]}.${F.el.includes(0)?' Има липсваща стихия – виж раздел „Знаци“.':''}${F.md.includes(0)?' Има липсващ кръст.':''}`);
+  L.push(`<b>Сигнатура:</b> ${F.sig!=null?`${SIGNS[F.sig]}`:'няма (балансирана карта)'}${F.sub?`; <b>подсигнатура:</b> ${F.sub} дом`:''}.`);
+  if(!noT) L.push(`<b>Управител на картата:</b> ${shortN(F.cr)}${F.crH?` в ${F.crH} дом`:''}.`);
+  L.push(`<b>Взаимни рецепции:</b> ${F.mr.length?F.mr.map(([a,b])=>shortN(a)+' – '+shortN(b)).join('; '):'няма'}. <b>Краен диспозитор:</b> ${F.fd?shortN(F.fd):'няма'}.`);
+  L.push(`<b>Ретроградни:</b> ${F.rx.length?F.rx.map(shortN).join(', '):'няма – прям и открит, „каквото виждаш, това е“'}. <b>Без мажорни аспекти:</b> ${F.unasp.length?F.unasp.map(shortN).join(', '):'няма'}.`);
+  if(!noT) L.push(`<b>Вмъкнати знаци:</b> ${F.intS.length?F.intS.map(x=>SIGNS[x]).join(', ')+(F.intP.length?' (планети: '+F.intP.map(shortN).join(', ')+')':''):'няма'}. <b>Свързани домове:</b> ${F.link.length?F.link.map(h=>h+' и '+(h%12+1)).join('; '):'няма'}.`);
+  L.push(`<b>Деканати:</b> ${F.dec.map(d=>`${d.k==='ASC'?'Асцендент':shortN(d.k)} – ${['първи','втори','трети'][d.d]} деканат на ${SIGNS[d.s]}${d.d?` (оттенък ${SIGNS[d.ds]}, управител ${KW.signs[d.ds].ruler})`:''}`).join('; ')}.`);
+  L.push(`<b>Критични градуси:</b> ${F.crit.length?F.crit.map(([k,l])=>`${k==='ASC'?'Асцендент':k==='MC'?'MC':shortN(k)} ${Math.floor(l%30)}° ${SIGNS[sgn(l)]}`).join(', '):'няма'}.`);
+  L.push(`<b>Неподвижни звезди</b> (съвпад до 1°): ${F.stars.length?F.stars.map(x=>`${x.k==='ASC'?'Асцендент':x.k==='MC'?'MC':shortN(x.k)} – ${LG_STN[x.s]||x.s} (${x.o.toFixed(1)}°)`).join('; '):'няма'}.`);
+  C.push(lgCard(++c,'Общ преглед на картата','Първата стъпка на тълкуването: картината като цяло, преди планета по планета (Марч и Макевърс). Изчислено за избрания профил.',`<ul class="ntul">${L.map(x=>`<li>${x}</li>`).join('')}</ul>`+F.stars.map(x=>`<p style="margin:10px 0 0"><b>${LG_STN[x.s]||x.s}</b></p>`+lgNotesHtml('STAR:'+x.s)).join('')));
+  const M=[['MET:overview','Общият преглед'],['MET:steps','Стъпки на тълкуването'],['MET:lack','Липси и компенсации'],['MET:sig','Сигнатура и подсигнатура'],['MET:cr','Управителят на картата'],['MET:mr','Взаимна рецепция'],['MET:fd','Краен диспозитор и планета във фокус'],['MET:rx','Ретроградни планети'],['MET:rxfacts','Факти за движението'],['MET:int','Вмъкнати знаци'],['MET:unasp','Планета без аспекти'],['MET:angasp','Аспекти към Асцендента и MC'],['MET:sc','Знакът на върха на дома'],['MET:scm','Как се тълкува върхът на дома'],['MET:dec','Деканати'],['MET:crit','Критични градуси'],['MET:fs','Неподвижни звезди']];
+  C.push(lgCard(++c,'Методика','Правилата, по които се чете картата. Текстовете са от бележките ти по книгите.',M.map(([k,t],i)=>lgRow('lgmet'+i,t,'',false,'',k,false)).join('')));
+  if(!noT&&F.crH) C.push(lgCard(++c,`Управителят на картата в ${F.crH} дом`,'',lgNotesHtml('CR:'+F.crH,true)));
+  $('lsyOut').innerHTML=C.join(''); }
 // ---- Планети ----
 function runLangPl(){ const N=lgNatal(), {n,noT,P}=N, k=store.get('lg_pl','Sun'), L=LG_P[k], E=escapeHtml, me=P(k);
   const s0=me?sgn(me.lon):null, h0=me&&!noT?me.house:null;
@@ -10935,6 +11007,7 @@ function runLangPl(){ const N=lgNatal(), {n,noT,P}=N, k=store.get('lg_pl','Sun')
      ${as.length?`<p><b>Аспекти:</b> ${as.map(a=>`${aspOf(a.asp).g} ${aspOf(a.asp).n} с ${a.a===k?yrPN(a.b):yrPN(a.a)} (${a.o.toFixed(1)}°)`).join('; ')}.</p>`:''}
      <p class="note">По-долу твоите положения са отворени и маркирани „при теб“.</p>`));
   }
+  { const F=lgFacts(N); C.push(lgCard(++c,k==='Node'?'Оста на възлите и семейството':`Особени положения на ${shortN(k)}`,k==='Node'?'Оста на възлите в двойка домове показва какво споделяме с родителите (Марч и Макевърс).':'Ретроградност, липса на аспекти, вмъкване и аспекти към Асцендента и MC. Отворени са тези, които важат при теб.',lgSpecial(k,N,F))); }
   C.push(lgCard(++c,`${shortN(k)} в знаците`,'Знакът показва как действа планетата: стила и начина.',SIGNS.map((_,s)=>lgRow('lgps'+s,`${shortN(k)} ${vIn2(SIGNS[s])}`,lgSgG(s),s===s0,`<p>${lgPS(k,s)}</p>`,`PS:${k}:${s}`,s===s0)).join('')));
   if(k!=='Node') C.push(lgCard(++c,`${shortN(k)} в домовете`,'Домът показва къде в живота се проявява планетата: сцената.',[1,2,3,4,5,6,7,8,9,10,11,12].map(h=>lgRow('lgph'+h,`${shortN(k)} в ${h} дом`,lgHG(h),h===h0,`<p>${lgPH(k,h)}</p>`,`PH:${k}:${h}`,h===h0)).join('')));
   else C.push(lgCard(++c,'Възлите в домовете','Северният възел показва посоката на растеж, Южният в противоположния дом е старото удобно умение.',[1,2,3,4,5,6,7,8,9,10,11,12].map(h=>lgRow('lgph'+h,`Северен възел в ${h} дом, Южен в ${(h+5)%12+1} дом`,lgHG(h),h===h0,`<p>Растежът е в ${KW.houses[h-1].area.slice(0,2).join(' и ')}; навикът и сигурността са в ${KW.houses[(h+5)%12].area.slice(0,2).join(' и ')}.</p>`,`PH:Node:${h}`,h===h0)).join('')));
@@ -10961,6 +11034,13 @@ function runLangSg(){ const N=lgNatal(), {n,noT,P}=N, s=+store.get('lg_sg',0), K
     <p><b>Начин на действие:</b> ${K.adv.join(', ')}. <b>Тяло</b> (медицинска астрология): ${L.b}. <b>Противоположен знак:</b> ${SIGNS[(s+6)%12]}: двата знака са двете страни на една тема.</p>${lgNotesHtml('S:'+s,true)}`));
   if(inS.length||cusps.length) C.push(lgCard(++c,`${SIGNS[s]} при теб`,'',`<p>${inS.length?`Планети: ${inS.map(k=>`<b>${shortN(k)}</b> ${Math.floor(P(k).lon%30)}°${noT?'':' ('+P(k).house+' дом)'}`).join(', ')}.`:'Няма планети в този знак.'} ${cusps.length?`${SIGNS[s]} е на върха на ${cusps.map(h=>h+' дом').join(', ')}: темите там се водят ${K.adv.slice(0,2).join(' и ')}.`:''}</p>`));
   C.push(lgCard(++c,`Планетите ${vIn2(SIGNS[s])}`,'Същите текстове като в раздел „Планети“: бележка, добавена тук, се вижда и там.',LG_PL.map(k=>lgRow('lgsp'+k,`${shortN(k)} ${vIn2(SIGNS[s])}`,lgPlG(k),inS.includes(k),`<p>${lgPS(k,s)}</p>`,`PS:${k}:${s}`,inS.includes(k))).join('')));
+  { const F=lgFacts(N), cusp=noT?[]:[1,2,3,4,5,6,7,8,9,10,11,12].filter(h=>sgn(n.hs.cusp[h])===s);
+    C.push(lgCard(++c,`${SIGNS[s]} на върха на домовете`,'Знакът на върха показва как се преживяват темите на дома; винаги се смесва с управителя.',[1,2,3,4,5,6,7,8,9,10,11,12].map(h=>lgRow('lgsc'+h,`${SIGNS[s]} на върха на ${h} дом`,lgHG(h),cusp.includes(h),'',`SC:${s}:${h}`,cusp.includes(h))).join('')));
+    C.push(lgCard(++c,'Стихии, кръстове и сигнатура',`При теб: огън ${F.el[0]}, земя ${F.el[1]}, въздух ${F.el[2]}, вода ${F.el[3]} · кардинален ${F.md[0]}, фиксиран ${F.md[1]}, мутабилен ${F.md[2]} (10-те планети).`,
+      `<p><b>Сигнатура:</b> ${F.sig!=null?`${HSG[F.sig]} ${SIGNS[F.sig]}`:'няма ясна (картата е балансирана)'}.</p>`+
+      (F.sig!=null?lgRow('lgsig','Сигнатура '+SIGNS[F.sig],lgSgG(F.sig),true,'',`SIG:${F.sig}`,true):'')+
+      ['огън','земя','въздух','вода'].map((e,i)=>lgRow('lgnoel'+i,'Липса на '+e,'',F.el[i]===0,'',`NOEL:${i}`,F.el[i]===0)).join('')+
+      ['кардинален','фиксиран','мутабилен'].map((e,i)=>lgRow('lgnoq'+i,'Липса на '+e+' кръст','',F.md[i]===0,'',`NOQ:${i}`,F.md[i]===0)).join('')+lgNotesHtml('MET:lack')+lgNotesHtml('MET:sig'))); }
   $('lsgOut').innerHTML=H+C.join(''); lgBind($('lsgOut'),'lsg','lg_sg',runLangSg);
 }
 // ---- Домове ----
@@ -10973,6 +11053,14 @@ function runLangHs(){ const N=lgNatal(), {n,noT,P}=N, h=+store.get('lg_hs',1), K
   if(!noT) C.push(lgCard(++c,`${h} дом при теб`,'',`<p>На върха е <b>${SIGNS[cs]}</b> ${Math.floor(n.hs.cusp[h]%30)}°: темите се водят ${KW.signs[cs].adv.slice(0,2).join(' и ')}. Управителят ${shortN(rk)} е в <b>${rh} дом</b>${rq?` (${SIGNS[sgn(rq.lon)]})`:''}: ${lgRH(h,rh).replace(/^./,x=>x.toLowerCase())}</p><p>${inH.length?`В дома: ${inH.map(k=>`<b>${shortN(k)}</b>`).join(', ')}.`:'В дома няма планети: темата се чете по знака на върха и управителя.'}</p>${lgNotesHtml(`RH:${h}:${rh}`)}`));
   C.push(lgCard(++c,`Планетите в ${h} дом`,'Същите текстове като в раздел „Планети“.',LG_PL.slice(0,10).map(k=>lgRow('lghp'+k,`${shortN(k)} в ${h} дом`,lgPlG(k),inH.includes(k),`<p>${lgPH(k,h)}</p>`,`PH:${k}:${h}`,inH.includes(k))).join('')));
   C.push(lgCard(++c,`Управителят на ${h} дом в домовете`,'Връзката между домовете: къде отиват темите на този дом, за да се осъществят.',[1,2,3,4,5,6,7,8,9,10,11,12].map(b=>lgRow('lgrh'+b,`Управителят на ${h} дом в ${b} дом`,lgHG(b),b===rh,`<p>${lgRH(h,b)}</p>`,`RH:${h}:${b}`,b===rh)).join('')));
+  { const F=lgFacts(N);
+    C.push(lgCard(++c,`Знакът на върха на ${h} дом`,'Как се преживяват темите на дома според знака на върха (Марч и Макевърс). Смесва се с управителя и Асцендента.',SIGNS.map((_,si)=>lgRow('lghsc'+si,`${SIGNS[si]} на върха на ${h} дом`,lgSgG(si),si===cs,'',`SC:${si}:${h}`,si===cs)).join('')+lgNotesHtml('MET:scm')));
+    const lk=noT?false:(F.link||[]).includes(h), lkp=noT?false:(F.link||[]).includes(h===1?12:h-1);
+    C.push(lgCard(++c,'Свързани домове и празни групи','Когато два съседни дома имат един и същ знак на върха, темите им се преплитат.',
+      lgRow('lglnk',`Свързани ${h} и ${h%12+1} дом`,'',lk,'',`LNK:${h}`,lk)+lgRow('lglnkp',`Свързани ${h===1?12:h-1} и ${h} дом`,'',lkp,'',`LNK:${h===1?12:h-1}`,lkp)+
+      (noT?'':`<p class="note">При теб: ъглови ${F.ht[0]}, следващи ${F.ht[1]}, падащи ${F.ht[2]} · домове на живота ${F.hg[0]}, материята ${F.hg[1]}, отношенията ${F.hg[2]}, завършека ${F.hg[3]}.${F.sub?` Подсигнатура: <b>${F.sub} дом</b> – вътрешно най-важната тема.`:''}</p>`)+
+      [['life',0,'домове на живота'],['subst',1,'домове на материята'],['rel',2,'домове на отношенията'],['end',3,'домове на завършека']].map(([kk,i,lab])=>lgRow('lgnohe'+kk,'Празни '+lab,'',!noT&&F.hg[i]===0,'',`NOHE:${kk}`,!noT&&F.hg[i]===0)).join('')+
+      [['ang',0,'ъглови'],['succ',1,'следващи'],['cad',2,'падащи']].map(([kk,i,lab])=>lgRow('lgnohe'+kk,'Празни '+lab+' домове','',!noT&&F.ht[i]===0,'',`NOHE:${kk}`,!noT&&F.ht[i]===0)).join(''))); }
   $('lhsOut').innerHTML=H+C.join(''); lgBind($('lhsOut'),'lhs','lg_hs',runLangHs);
 }
 // ---- Аспекти ----
@@ -10985,6 +11073,10 @@ function runLangAs(){ const N=lgNatal(), {P}=N, pr=(store.get('lg_pp','Venus:Sat
   const q=my(x,y), K=`PP:${x}:${y}`;
   C.push(`<div class="lgsel"></div>`+lgCard(++c,`${BY[x].g} ${shortN(x)} и ${BY[y].g} ${shortN(y)}`,q?`При теб: ${aspOf(q.asp).n} (${q.o.toFixed(1)}°).`:'При теб няма мажорен аспект между тях.',
     [0,60,90,120,180,150].map(A=>`<p class="lgasp${q&&q.asp===A?' mine':''}"><b>${aspOf(A).g} ${cap(aspOf(A).n)}:</b> ${lgPP(x,y,A)}</p>${lgNotesHtml(`PPA:${x}:${y}:${A}`)}`).join('')+lgNotesHtml(K,true)));
+  { const F=lgFacts(N);
+    C.push(lgCard(++c,'Конфигурации','Три или повече планети, свързани в геометрична фигура: всички работят заедно. Откриването им в твоята карта е в раздел „Фигури и комплекси“.',lgNotesHtml('MET:cfg')+Object.keys(LG_CFGN).map(kk=>lgRow('lgcfg'+kk,LG_CFGN[kk],'',false,'',`CFG:${kk}`,false)).join('')));
+    C.push(lgCard(++c,'Липса на вид аспект',F.noA.length?`При теб липсват: ${F.noA.map(A=>aspOf(A).n).join(', ')} (между 10-те планети).`:'При теб има от всички видове мажорни аспекти.',[[90,'квадрати'],[180,'опозиции'],[0,'съвпади'],[150,'квинконси'],[120,'тригони или секстили']].map(([A,lab])=>{ const m=A===120?(F.noA.includes(120)||F.noA.includes(60)):F.noA.includes(A); return lgRow('lgnoa'+A,'Липса на '+lab,'',m,'',`NOA:${A}`,m); }).join('')));
+    C.push(lgCard(++c,'Фигури на картата','Разположението на 10-те планети в кръга (М. Е. Джоунс, Б. Янски).',lgNotesHtml('MET:pat')+Object.keys(LG_PATN).map(kk=>lgRow('lgpat'+kk,LG_PATN[kk],'',false,'',`PAT:${kk}`,false)).join(''))); }
   $('lasOut').innerHTML=H+C.join('');
   $('lasOut').querySelectorAll('[data-lpp]').forEach(td=>td.onclick=()=>{ store.set('lg_pp',td.dataset.lpp); runLangAs(); const t=$('lasOut').querySelector('.lgsel'); if(t) t.scrollIntoView({block:'start',behavior:'smooth'}); });
 }
@@ -11162,6 +11254,8 @@ Object.assign(HEROES,{
     art:c=>`${HERO_RING(c)}${[...Array(12)].map((_,i)=>{ const a=i*30*Math.PI/180; return `<line x1="${100+38*Math.cos(a)}" y1="${100+38*Math.sin(a)}" x2="${100+70*Math.cos(a)}" y2="${100+70*Math.sin(a)}" stroke="${c}" stroke-width="2.5"/>`; }).join('')}<circle cx="100" cy="100" r="70" fill="none" stroke="${c}" stroke-width="4"/><circle cx="100" cy="100" r="38" fill="none" stroke="${c}" stroke-width="3"/><text x="100" y="104" text-anchor="middle" dominant-baseline="middle" font-size="34" fill="${c}">♈︎</text>`},
   lhs:{h1:'#1e1a0c',h2:'#6e5a1f',hc:'#f6d58a',hg:'rgba(246,213,138,.45)',k:'Езикът на небето · сцената',t:'Домовете',m:'Дванадесет сцени на живота: от аза до уединението.',s:'<b>Домовете</b> делят небето според мястото и часа на раждането. Четирите ъгъла (Асцендент, IC, Десцендент, MC) са опорните точки; домовете след тях стабилизират, а падащите осмислят.',
     art:c=>`${HERO_RING(c)}<circle cx="100" cy="100" r="68" fill="none" stroke="${c}" stroke-width="4"/>${[...Array(6)].map((_,i)=>{ const a=i*30*Math.PI/180; return `<line x1="${100-68*Math.cos(a)}" y1="${100-68*Math.sin(a)}" x2="${100+68*Math.cos(a)}" y2="${100+68*Math.sin(a)}" stroke="${c}" stroke-width="${i%3?1.5:4}"/>`; }).join('')}<circle cx="100" cy="100" r="16" fill="${c}"/>`},
+  lsy:{h1:'#1f0f1a',h2:'#7a2d4f',hc:'#f4cf86',hg:'rgba(244,207,134,.45)',k:'Езикът на небето · изречението',t:'Синтезът',m:'Картата се чете като цяло: от общия поглед към всяка планета и всеки дом.',s:'<b>Синтез</b> (от гръцки „съединяване“): частите – планети, знаци, домове, аспекти – стават смисъл едва когато се свържат. Темата, към която сочат няколко фактора, е по-важна от тази, която се появява веднъж.',
+    art:c=>`${HERO_RING(c)}<circle cx="100" cy="100" r="60" fill="none" stroke="${c}" stroke-width="3"/><circle cx="100" cy="100" r="22" fill="${c}"/>${[0,1,2,3,4].map(i=>{ const a=(i*72-90)*Math.PI/180; return `<line x1="100" y1="100" x2="${100+60*Math.cos(a)}" y2="${100+60*Math.sin(a)}" stroke="${c}" stroke-width="2.5"/><circle cx="${100+60*Math.cos(a)}" cy="${100+60*Math.sin(a)}" r="8" fill="${c}"/>`; }).join('')}`},
   las:{h1:'#0c1e22',h2:'#1f5f6e',hc:'#f2c46d',hg:'rgba(242,196,109,.45)',k:'Езикът на небето · граматиката',t:'Аспектите',m:'Ъгълът между две планети казва дали те си помагат или се изпитват.',s:'<b>Аспект</b> (от латински „поглед“): планетите „се гледат“ под определен ъгъл. Мажорните са 0°, 60°, 90°, 120° и 180°; кръгът се дели на 1, 2, 3, 4 и 6.',
     art:c=>`${HERO_RING(c)}<polygon points="100,34 157,133 43,133" fill="none" stroke="${c}" stroke-width="4"/><rect x="53" y="53" width="94" height="94" fill="none" stroke="${c}" stroke-width="2.5" transform="rotate(45 100 100)" opacity=".7"/><line x1="34" y1="100" x2="166" y2="100" stroke="${c}" stroke-width="2" opacity=".6"/>`}
 });
