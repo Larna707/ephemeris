@@ -9803,6 +9803,29 @@ function runKarma(){
       <p>Практика по традицията: съботата е денят на Сатурн; дисциплина, ред, работа без бързане и помощ за по-възрастни и по-слаби хора облекчават периода.</p>`,
       'Какво в живота ми е градено на слаби основи и може да бъде преподредено спокойно, преди времето да го направи вместо мен?'));
   }
+  if(lgNotes('MET:tdvimsh').length){ const noT=!!store.get('notime_'+p.id,false), YR=365.2422*864e5, ay=d=>23.853+0.013968*((d-Date.UTC(2000,0,1))/YR), sid=(lon,d)=>norm(lon-ay(d));
+    const LO=['Ketu','Venus','Sun','Moon','Mars','Rahu','Jupiter','Saturn','Mercury'], YY=[7,20,6,10,7,18,16,19,17], NM={Ketu:'Кету',Rahu:'Раху',Venus:'Венера',Sun:'Слънце',Moon:'Луна',Mars:'Марс',Jupiter:'Юпитер',Saturn:'Сатурн',Mercury:'Меркурий'};
+    const NAK=['Ашвини','Бхарани','Критика','Рохини','Мригашира','Ардра','Пунарвасу','Пушя','Ашлеша','Магха','Пурва Пхалгуни','Уттара Пхалгуни','Хаста','Читра','Свати','Вишакха','Анурадха','Джйещха','Мула','Пурва Ашадха','Уттара Ашадха','Шравана','Дханища','Шатабхиша','Пурва Бхадрапада','Уттара Бхадрапада','Ревати'];
+    const mL=sid(P('Moon').lon,n.date), nk=Math.floor(mL/(40/3)), fr=(mL%(40/3))/(40/3), l0=nk%9, now=Date.now();
+    const MD=[]; let t=n.date.getTime()-fr*YY[l0]*YR; for(let i=0;i<12;i++){ const li=(l0+i)%9, e=t+YY[li]*YR; MD.push({li,b:t,e}); t=e; }
+    const cur=MD.find(x=>now>=x.b&&now<x.e), AD=cur?(()=>{ const r=[]; let u=cur.b; for(let i=0;i<9;i++){ const li=(cur.li+i)%9, e=u+YY[cur.li]*YY[li]/120*YR; r.push({li,b:u,e}); u=e; } return r; })():[], ca=AD.find(x=>now>=x.b&&now<x.e);
+    const satMD=MD.filter(x=>LO[x.li]==='Saturn'&&x.e>n.date.getTime()&&x.b<n.date.getTime()+95*YR);
+    const fm=t=>fmtD(new Date(Math.max(t,n.date.getTime()))), ag=t=>Math.max(0,Math.round((t-n.date)/YR)), rng=x=>(x.e-Math.max(x.b,n.date.getTime()))<1.5*YR?(ag(x.b)===0&&x.b<=n.date.getTime()?'първите месеци':`около ${ag(x.b)} г.`):`${ag(x.b)}–${ag(x.e)} г.`;
+    const ss=Math.floor(sid(sa.lon,n.date)/30), ls=noT?null:Math.floor(sid(n.hs.asc,n.date)/30), vh=ls==null?null:(ss-ls+12)%12+1;
+    const dig=ss===9||ss===10?'в собствен знак':ss===6?'в екзалтация (Везни)':ss===0?'в падение (Овен)':'';
+    const asp=vh?[2,6,9].map(d=>(vh-1+d)%12+1):[], sasa=vh&&[1,4,7,10].includes(vh)&&[9,10,6].includes(ss);
+    const FR={Mercury:'приятел',Venus:'приятел',Jupiter:'неутрален',Sun:'враг',Moon:'враг',Mars:'враг'}, same=Object.keys(FR).filter(k=>P(k)&&Math.floor(sid(P(k).lon,n.date)/30)===ss);
+    H.push(card('','Сатурн в джотиш: дашите и аспектите','Ведическият поглед към Сатурн: големите периоди (Вимшотари даша), аспектите му и домовете, в които той дава сила („Сатурн: властелинът на времето“).',
+      `<p>Сидерична Луна в накшатра <b>${NAK[nk]}</b> (управител ${NM[LO[l0]]}): Вимшотари започва с периода на ${NM[LO[l0]]}, от който при раждането са останали ${(YY[l0]*(1-fr)).toFixed(1)} години.</p>
+      <div class="nzages">${MD.filter(x=>x.e>n.date.getTime()&&x.b<n.date.getTime()+95*YR).map(x=>`<span class="nzage${x.e<now?' past':''}${x===cur?' next':''}">${NM[LO[x.li]]} ${rng(x)} (${new Date(Math.max(x.b,n.date.getTime())).getFullYear()})</span>`).join('')}</div>
+      ${cur?`<p><b>Сега:</b> махадаша на ${NM[LO[cur.li]]} (${fm(cur.b)} – ${fm(cur.e)})${ca?`, подпериод на ${NM[LO[ca.li]]} до ${fm(ca.e)}`:''}.</p>`:''}
+      ${satMD.length?`<p><b>Махадашата на Сатурн</b> (19 години изграждане и отговорност): ${satMD.map(x=>`${fm(x.b)} – ${fm(x.e)} (${rng(x)})`).join('; ')}.</p>`:''}
+      <p><b>Сатурн</b> е в сидеричния знак ${SIGNS[ss]}${dig?', '+dig:''}${vh?`, в ${vh} дом от сидеричния Асцендент (цели знаци)`:''}. ${vh?`Аспектира ${asp.join(', ')} дом. `:''}${vh&&[3,6,10,11].includes(vh)?'Домът е от домовете на растежа (упачая): трудностите се превръщат в сила за дългосрочно усилие. ':''}${vh===7?'В 7 дом Сатурн има посочна сила (дигбала). ':''}${sasa?'<b>Саса йога:</b> Сатурн в ъглов дом и в силен знак: лидерство и трайна позиция след ранни изпитания. ':''}${same.length?`В същия знак: ${same.map(k=>yrPN(k)+' ('+FR[k]+' на Сатурн)').join(', ')}.`:''}</p>
+      ${vh&&lgNotes('TDH:'+vh).length?`<details><summary>Сатурн в ${vh} дом по джотиш</summary>${lgNotesHtml('TDH:'+vh)}</details>`:''}
+      <details><summary>Вимшотари даша: как се изчислява</summary>${lgNotesHtml('MET:tdvimsh')}</details><details><summary>Сатурн в джотиш: аспекти, сила, приятели и врагове</summary>${lgNotesHtml('MET:tdved')}</details><details><summary>Саде Сати: още от книгата</summary>${lgNotesHtml('MET:tdsade')}</details><details><summary>Трите вида карма</summary>${lgNotesHtml('MET:tdkarma')}</details>
+      <p class="note">Сидеричните позиции са изчислени с приблизителна аянамша на Лахири; на границата на накшатра или знак е възможна разлика от няколко месеца в датите.</p>`,
+      'Какво градя в сегашния период, което ще продължи да носи и след него?'));
+  }
   { const gs=sgn(sa.lon), gh=sa.house-1, GR=KB.GREENE, E=escapeHtml, par=a=>a.map(x=>`<p>${E(x)}</p>`).join('');
     const one=(i,lbl)=>`<div class="ka2"><div class="past"><div class="k">${lbl}: страхът</div><p>${cap(KA_GR[i][0])}.</p></div><div class="fut"><div class="k">Златото, което се изработва</div><p>${cap(KA_GR[i][1])}.</p></div></div>`;
     H.push(card('','Сатурн по Лиз Грийн: страхът и златото','Сатурн не е „злодей“: там, където се чувстваме непълноценни, с осъзната работа се ражда най-трайната сила (Л. Грийн, „Сатурн: нов поглед към един стар дявол“).',
