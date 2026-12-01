@@ -9673,7 +9673,8 @@ function runKarma(){
     <div class="past"><div class="k">Южен възел · как е действала в миналото</div><h4>${sgMini(sgn(sn.lon))}${SIGNS[sgn(sn.lon)]}, ${sn.house} дом</h4><p>Начинът, по който душата е осъществявала желанията на Плутон: чрез ${KA_PAST[sn.house-1]}. Това е познатото, удобното, към което се връща под стрес.</p><p class="note">Управител: ${yrPN(snR)} ${vIn2(SIGNS[sgn(snRp.lon)])}, ${snRp.house} дом: средството, което е използвала (${hs(snRp.house)}).</p></div>
     <div class="fut"><div class="k">Северен възел · как да действа сега</div><h4>${sgMini(sgn(nn.lon))}${SIGNS[sgn(nn.lon)]}, ${nn.house} дом</h4><p>Новият начин на действие: ${KA_FUT[nn.house-1]}.</p><p class="note">Управител: ${yrPN(nnR)} ${vIn2(SIGNS[sgn(nnRp.lon)])}, ${nnRp.house} дом: помощникът по пътя (${hs(nnRp.house)}).</p></div></div>
     <p>На вашето ниво на съзнание това се изживява ${KA_LVL[lvl]}.</p>
-    ${pl.spd<0?'<p class="note"><b>Ретрограден Плутон:</b> силна нужда темите да се дефинират по свой начин, а не по общия модел; по-дълбоко усещане за неудовлетвореност, което тласка към вътрешен растеж.</p>':''}`,
+    ${pl.spd<0?'<p class="note"><b>Ретрограден Плутон:</b> силна нужда темите да се дефинират по свой начин, а не по общия модел; по-дълбоко усещане за неудовлетвореност, което тласка към вътрешен растеж.</p>':''}
+    ${lgNotes('PH:Pluto:'+plH).length?`<details><summary>По книгите: Плутон в ${plH} дом (Дж. Грийн, Д. Кънингам)</summary>${lgNotesHtml('PH:Pluto:'+plH)}</details>`:''}`,
     `Кое в ${plH} дом (${hs(plH)}) повтарям по навик? Какво би се променило, ако направя ${ppH} дом (${hs(ppH)}) своя посока?`));
   const ns=sgn(nn.lon), NSx=KA_NS[ns], as=sgn(n.hs.asc);
   H.push(card('','Възлите по знак: от навика към урока','Южният възел е удобният път назад, Северният е новият опит, който отначало плаши, но носи растеж (по М. Шулман).',`<div class="sgbs">${sgBadge((ns+6)%12,'Южен възел')}${sgBadge(ns,'Северен възел')}</div><div class="ka2" style="clear:both">
@@ -11089,6 +11090,18 @@ function mmPanel(t){
       [10,11,12,1,2,3,4,5,6,7,8,9].map(h=>R('sh'+h,`Сатурн през ${h} дом`,lgHG(h),h===sh,`TRSH:${h}`).replace(h===sh?'@@':' open','')).join('')+
       K.map(k=>R('sa'+k,k==='Saturn'?'Сатурн – рожденият Сатурн (завръщания)':`Сатурн – ${shortN(k)}`,lgPlG(k),hk.has(k),`TRSA:${k}`).replace(' open','')).join('')));
   }
+  if(t==='tr'&&n&&has('TRPH:1')){
+    const now=new Date(), to=new Date(now.getTime()+5*365.25*864e5); let pl=null; try{ pl=AC.lon('Pluto',AC.T(now)); }catch(e){}
+    const ph=pl!=null?AC.houseOf(pl,n.hs.cusp):null, K=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto'], hits=[];
+    const tg=K.map(k=>{ const q=n.pts.find(x=>x.k===k); return q?{k,lon:q.lon}:null; }).filter(Boolean).concat([{k:'ASC',lon:n.hs.asc},{k:'MC',lon:n.hs.mc}]);
+    tg.forEach(q=>[0,90,180,120,60].forEach(A=>{ try{ AC.transitHits('Pluto',q.lon,A,now,to).forEach(h=>hits.push({k:q.k,A,d:h.date})); }catch(e){} }));
+    hits.sort((x,y)=>x.d-y.d); const hk=new Set(hits.map(x=>x.k)), nm=k=>k==='ASC'?'Асцендента':k==='MC'?'MC':k==='Pluto'?'рождения Плутон':({Sun:'Слънцето',Moon:'Луната'}[k]||yrPN(k));
+    C.push(lgCard(++c,'Транзитният Плутон',`Дж. Грийн, „Плутон: еволюционното пътуване на душата“, и Д. Кънингам, „Холистично лечение на Плутоновите кризи“.${ph?` Сега Плутон е ${vIn2(SIGNS[sgn(pl)])}, в твоя <b>${ph} дом</b>.`:''}`,
+      (hits.length?`<p><b>Аспекти в следващите 5 години</b> (орбис около 5°, усещат се и по-рано): ${(()=>{ const g=[]; hits.forEach(x=>{ const l=g.find(z=>z.k===x.k&&z.A===x.A); if(l){ l.e=x.d; l.n++; } else g.push({k:x.k,A:x.A,b:x.d,e:x.d,n:1}); }); return g.map(x=>`<b>${aspOf(x.A).n} ${/^[сз]/i.test(nm(x.k))?'със':'с'} ${nm(x.k)}</b>: ${x.n>1?fmtD(x.b)+' – '+fmtD(x.e)+' ('+x.n+' минавания)':fmtD(x.b)}`).join('; '); })()}.</p>`:'<p>В следващите 5 години Плутон не прави точни мажорни аспекти към рождените планети и ъглите.</p>')+
+      R('pt','Как действат транзитите на Плутон','',false,'MET:plutr')+R('pc','Изцелението по Кънингам','',false,'MET:cuheal')+
+      [1,2,3,4,5,6,7,8,9,10,11,12].map(h=>R('ph'+h,`Плутон през ${h} дом`,lgHG(h),h===ph,`TRPH:${h}`).replace(h===ph?'@@':' open','')).join('')+
+      [...K,'ASC','MC'].map(k=>R('pa'+k,k==='Pluto'?'Плутон – рожденият Плутон':k==='ASC'?'Плутон – оста Асцендент–Десцендент':k==='MC'?'Плутон – оста MC–IC':`Плутон – ${shortN(k)}`,k==='ASC'||k==='MC'?'':lgPlG(k),hk.has(k),`TRPA:${k}`).replace(' open','')).join('')));
+  }
   if(t==='cyc'){
     C.push(lgCard(++c,'Цикли (т. 4, урок 10)','Четирите етапа от Асцендента до Асцендента.',R('g','Цикли – общо','',false,'MM4:cyc')+
       ['Mars','Jupiter','Saturn','Uranus','Neptune'].map(k=>R('c'+k,k==='Neptune'?'Нептун и Плутон':`Цикълът на ${shortN(k)}`,lgPlG(k),false,`CYC:${k}`)).join('')));
@@ -11220,6 +11233,15 @@ function runLangPl(){ const N=lgNatal(), {n,noT,P}=N, k=store.get('lg_pl','Sun')
     C.push(lgCard(++c,`${gw('Твоят',k)} ${shortN(k)}`,'',`<p><b>${cap(lgNm(k))} ${vIn2(SIGNS[s0])} ${Math.floor(me.lon%30)}°</b>${me.spd<0?' (ретрограден)':''}${h0?`, в <b>${h0} дом</b>`:''}.${d?` Планетата е в <b style="color:${d[2]}">${d[0]}</b>.`:''}${rl.length?` Управлява ${rl.map(h=>h+' дом').join(', ')}: темите на ${rl.length>1?'тези домове':'този дом'} се проявяват чрез нея.`:''}</p>
      ${as.length?`<p><b>Аспекти:</b> ${as.map(a=>`${aspOf(a.asp).g} ${aspOf(a.asp).n} с ${a.a===k?yrPN(a.b):yrPN(a.a)} (${a.o.toFixed(1)}°)`).join('; ')}.</p>`:''}
      <p class="note">По-долу твоите положения са отворени и маркирани „при теб“.</p>`));
+  }
+  if(k==='Pluto'&&me&&lgNotes('MET:grpl').length){ const pp=norm(me.lon+180), ppS=sgn(pp), ppH=h0?(h0+5)%12+1:null, as=N.asp.filter(a=>a.a===k||a.b===k), hard=as.filter(a=>[90,180,0].includes(a.asp)).length;
+    const ph=o=>{ const d=((P(o).lon-me.lon)%360+360)%360; return d<180?'нарастваща фаза: нещо ново се изгражда':'намаляваща фаза: нещо старо се довършва и пуска'; };
+    C.push(lgCard(++c,'Плутон по Джеф Грийн и Дона Кънингам','Грийн: еволюционното пътуване на душата. Кънингам: как се лекуват темите за власт, контрол, доверие и изолация.',
+      `<div class="ka2"><div class="past"><div class="k">Плутон · навикът на душата</div><p>${vIn2(SIGNS[s0])}${h0?`, ${h0} дом`:''}. Тук са най-дълбоките желания и съпротиви, донесени отпреди.</p></div><div class="fut"><div class="k">Полярната точка · посоката на растежа</div><p>${vIn2(SIGNS[ppS])}${ppH?`, ${ppH} дом`:''}. Когато тази сфера се развие, и старата сфера на Плутон се преражда на ново ниво.</p></div></div>
+      <p><b>Темпо на промяна:</b> ${as.length} аспекта на Плутон (${hard} напрегнати). ${as.length>=4?'Много аспекти: душата иска ускорено развитие, животът има повече цикли на дълбока промяна.':as.length<=1?'Малко аспекти: относителна почивка от интензивната трансформация.':'Умерен ритъм на промяна.'}</p>
+      ${as.length?`<ul class="ntul">${as.map(a=>{ const o=a.a===k?a.b:a.a; return P(o)?`<li><b>${yrPN(o)}</b> ${aspOf(a.asp).n}: ${[90,180,0].includes(a.asp)?'кризи, които се разбират след това':'плавна промяна, която се разбира в момента'}; ${ph(o)}.</li>`:''; }).join('')}</ul>`:''}
+      <p class="note">Подробните текстове по дом, знак и аспекти са в редовете по-долу, отбелязани с имената на авторите.</p>
+      <details><summary>Как Грийн чете Плутон</summary>${lgNotesHtml('MET:grpl')}</details><details><summary>Изцелението по Кънингам</summary>${lgNotesHtml('MET:cuheal')}</details>`));
   }
   { const F=lgFacts(N); C.push(lgCard(++c,k==='Node'?'Оста на възлите и семейството':`Особени положения на ${shortN(k)}`,k==='Node'?'Оста на възлите в двойка домове показва какво споделяме с родителите (Марч и Макевърс).':'Ретроградност, липса на аспекти, интерсепция и аспекти към Асцендента и MC. Отворени са тези, които важат при теб.',lgSpecial(k,N,F))); }
   C.push(lgCard(++c,`${shortN(k)} в знаците`,'Знакът показва как действа планетата: стила и начина.',SIGNS.map((_,s)=>lgRow('lgps'+s,`${shortN(k)} ${vIn2(SIGNS[s])}`,lgSgG(s),s===s0,`<p>${lgPS(k,s)}</p>`,`PS:${k}:${s}`,s===s0)).join('')));
