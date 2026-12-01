@@ -11102,6 +11102,17 @@ function mmPanel(t){
       [1,2,3,4,5,6,7,8,9,10,11,12].map(h=>R('ph'+h,`Плутон през ${h} дом`,lgHG(h),h===ph,`TRPH:${h}`).replace(h===ph?'@@':' open','')).join('')+
       [...K,'ASC','MC'].map(k=>R('pa'+k,k==='Pluto'?'Плутон – рожденият Плутон':k==='ASC'?'Плутон – оста Асцендент–Десцендент':k==='MC'?'Плутон – оста MC–IC':`Плутон – ${shortN(k)}`,k==='ASC'||k==='MC'?'':lgPlG(k),hk.has(k),`TRPA:${k}`).replace(' open','')).join('')));
   }
+  if(t==='tr'&&n&&has('MET:neptr')){
+    const now=new Date(), to=new Date(now.getTime()+3*365.25*864e5); let nl=null; try{ nl=AC.lon('Neptune',AC.T(now)); }catch(e){}
+    const nh=nl!=null?AC.houseOf(nl,n.hs.cusp):null, K=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto'], hits=[];
+    const tg=K.map(k=>{ const q=n.pts.find(x=>x.k===k); return q?{k,lon:q.lon}:null; }).filter(Boolean).concat([{k:'ASC',lon:n.hs.asc},{k:'MC',lon:n.hs.mc}]);
+    tg.forEach(q=>[0,90,180,120,60].forEach(A=>{ try{ AC.transitHits('Neptune',q.lon,A,now,to).forEach(h=>hits.push({k:q.k,A,d:h.date})); }catch(e){} }));
+    hits.sort((x,y)=>x.d-y.d); const nm=k=>k==='ASC'?'Асцендента':k==='MC'?'MC':k==='Neptune'?'рождения Нептун':({Sun:'Слънцето',Moon:'Луната'}[k]||yrPN(k));
+    const g=[]; hits.forEach(x=>{ const l=g.find(z=>z.k===x.k&&z.A===x.A); if(l){ l.e=x.d; l.n++; } else g.push({k:x.k,A:x.A,b:x.d,e:x.d,n:1}); });
+    C.push(lgCard(++c,'Транзитният Нептун',`Дж. Грийн, „Нептун: шепот от вечността“.${nh?` Сега Нептун е ${vIn2(SIGNS[sgn(nl)])}, в твоя <b>${nh} дом</b>: тук илюзиите се разтварят и се търси по-дълбок смисъл.`:''}`,
+      (g.length?`<p><b>Аспекти в следващите 3 години:</b> ${g.map(x=>`<b>${aspOf(x.A).n} ${/^[сз]/i.test(nm(x.k))?'със':'с'} ${nm(x.k)}</b>: ${x.n>1?fmtD(x.b)+' – '+fmtD(x.e)+' ('+x.n+' минавания)':fmtD(x.b)}`).join('; ')}.</p>`:'<p>В следващите 3 години Нептун не прави точни мажорни аспекти към рождените планети и ъглите.</p>')+
+      R('nt','Как действат транзитите на Нептун','',false,'MET:neptr')+(nh?R('nh','Архетипът на дома, през който минава Нептун сега',lgHG(nh),true,`PH:Neptune:${nh}`):'')));
+  }
   if(t==='tr'&&n&&has('MET:urtr')){
     const now=new Date(), to=new Date(now.getTime()+3*365.25*864e5); let ul=null; try{ ul=AC.lon('Uranus',AC.T(now)); }catch(e){}
     const uh=ul!=null?AC.houseOf(ul,n.hs.cusp):null, K=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto'], hits=[], nu=n.pts.find(x=>x.k==='Uranus');
@@ -11147,6 +11158,9 @@ function mmPanel(t){
         if(has('MM5:satsyn')) C.push(lgCard(++c,'Сатурн в синастрията','Лиз Грийн, „Сатурн. Нов поглед към Стария дявол“, гл. 6.',
           (S.length?`<ul class="ntul">${S.map(x=>`<li>${x.t}</li>`).join('')}</ul>`:'<p>Няма тесни аспекти на Сатурн между двете карти.</p>')+R('sg','Как се чете Сатурн между двама','',false,'MM5:satsyn')+
           [...LG_P10].map(k=>R('sy'+k,k==='Saturn'?'Сатурн – Сатурн':`Сатурн – ${shortN(k)}`,lgPlG(k),sk.has(k),`SYNS:${k}`).replace(' open','')).join(''))); }
+      if(has('MET:nepven')){ const U=[], chk=(nX,nY,X,Yn)=>{ const st=nX.pts.find(z=>z.k==='Neptune'); if(!st) return; ['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn'].forEach(k=>{ const q=nY.pts.find(z=>z.k===k); if(!q) return; [0,90,180,120,60].forEach(A=>{ const o=Math.abs(Math.abs(dif(st.lon,q.lon))-A); if(o<=(A===0||A===180?5:4)) U.push(`Нептун на ${escapeHtml(X)} – ${aspOf(A).n} ${mdS(k)} ${shortN(k)} на ${escapeHtml(Yn)} (${o.toFixed(1)}°)`); }); }); };
+        chk(Y.nA,Y.nB,Y.A,Y.B); chk(Y.nB,Y.nA,Y.B,Y.A);
+        C.push(lgCard(++c,'Нептун в синастрията: идеали и разочарования','Дж. Грийн, „Нептун: шепот от вечността“, гл. 12–13. Къде единият идеализира другия.',(U.length?`<ul class="ntul">${U.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p>Няма тесни аспекти на Нептун към личните планети между двете карти.</p>')+R('ng','Нептун и Венера: идеалите в отношенията','',false,'MET:nepven'))); }
       if(has('MET:ursyn')){ const U=[], chk=(nX,nY,X,Yn)=>{ const st=nX.pts.find(z=>z.k==='Uranus'); if(!st) return; LG_P10.forEach(k=>{ const q=nY.pts.find(z=>z.k===k); if(!q) return; [0,90,180,120,60].forEach(A=>{ const o=Math.abs(Math.abs(dif(st.lon,q.lon))-A); if(o<=(A===0||A===180?5:4)) U.push(`Уран на ${escapeHtml(X)} – ${aspOf(A).n} ${mdS(k)} ${shortN(k)} на ${escapeHtml(Yn)} (${o.toFixed(1)}°)`); }); }); };
         chk(Y.nA,Y.nB,Y.A,Y.B); chk(Y.nB,Y.nA,Y.B,Y.A);
         C.push(lgCard(++c,'Уран в синастрията','Дж. Грийн, „Уран: свобода от познатото“, гл. 7.',(U.length?`<ul class="ntul">${U.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p>Няма тесни аспекти на Уран между двете карти.</p>')+R('ug','Как се чете Уран между двама','',false,'MET:ursyn'))); }
@@ -11253,6 +11267,15 @@ function runLangPl(){ const N=lgNatal(), {n,noT,P}=N, k=store.get('lg_pl','Sun')
     C.push(lgCard(++c,`${gw('Твоят',k)} ${shortN(k)}`,'',`<p><b>${cap(lgNm(k))} ${vIn2(SIGNS[s0])} ${Math.floor(me.lon%30)}°</b>${me.spd<0?' (ретрограден)':''}${h0?`, в <b>${h0} дом</b>`:''}.${d?` Планетата е в <b style="color:${d[2]}">${d[0]}</b>.`:''}${rl.length?` Управлява ${rl.map(h=>h+' дом').join(', ')}: темите на ${rl.length>1?'тези домове':'този дом'} се проявяват чрез нея.`:''}</p>
      ${as.length?`<p><b>Аспекти:</b> ${as.map(a=>`${aspOf(a.asp).g} ${aspOf(a.asp).n} с ${a.a===k?yrPN(a.b):yrPN(a.a)} (${a.o.toFixed(1)}°)`).join('; ')}.</p>`:''}
      <p class="note">По-долу твоите положения са отворени и маркирани „при теб“.</p>`));
+  }
+  if(k==='Neptune'&&me&&lgNotes('MET:nepgr').length){ const as=N.asp.filter(a=>a.a===k||a.b===k).filter(a=>LG_P10.includes(a.a===k?a.b:a.a)&&P(a.a===k?a.b:a.a));
+    const c12=n.hs&&!noT?sgn(n.hs.cusp[11]):null, r12=c12!=null?RUL_MOD[c12]:null, rp=r12?P(r12):null, n12=LG_P10.filter(x=>P(x)&&P(x).house===12);
+    const IDE={Sun:'собствената цел и бащата',Moon:'майката, дома и емоционалната сигурност',Mercury:'знанието, думите и учителите',Venus:'любовта и партньора',Mars:'действието, силата и героя',Jupiter:'вярата, учението и смисъла',Saturn:'авторитета, дълга и структурата',Uranus:'свободата, групата и бъдещето',Pluto:'силата, трансформацията и душевната близост'};
+    C.push(lgCard(++c,'Нептун по Джеф Грийн: копнежът по крайния смисъл','Къде душата търси абсолютния смисъл във временното и как разочарованието я връща към смисъла вътре в нея.',
+      `<div class="ka2"><div class="past"><div class="k">Къде се проектира крайният смисъл</div><p>${vIn2(SIGNS[s0])}${h0?`, ${h0} дом`:''}. Тук най-лесно се идеализира и тук идват разочарованията, които учат.</p></div>
+      <div class="fut"><div class="k">Идеалите в отношенията (2–7–12)</div><p>${c12!=null?`12 дом е ${vIn2(SIGNS[c12])}, управителят ${yrPN(r12)}${rp&&rp.house?` е в ${rp.house} дом`:''}${n12.length?`; в 12 дом: ${n12.map(yrPN).join(', ')}`:''}. Тези символи показват идеалите, които проектираме върху другите.`:'Нужен е час на раждане.'}</p></div></div>
+      ${as.length?`<p><b>Функции, които се идеализират</b> (аспекти на Нептун):</p><ul class="ntul">${as.map(a=>{ const o=a.a===k?a.b:a.a; return `<li><b>${yrPN(o)}</b> ${aspOf(a.asp).n}: ${IDE[o]||'темата на планетата'} – ${[90,180,0,150].includes(a.asp)?'тук идеализацията и разочарованието са по-осезаеми':'вдъхновение, интуиция и състрадание идват по-леко'}.</li>`; }).join('')}</ul>`:'<p>Нептун няма мажорни аспекти: темите му минават най-вече през дома.</p>'}
+      <details><summary>Как Грийн чете Нептун</summary>${lgNotesHtml('MET:nepgr')}</details><details><summary>Нептун и Венера: идеалите в отношенията</summary>${lgNotesHtml('MET:nepven')}</details>`));
   }
   if(k==='Uranus'&&me&&lgNotes('MET:urgr').length){ const as=N.asp.filter(a=>a.a===k||a.b===k).filter(a=>LG_P10.includes(a.a===k?a.b:a.a)&&P(a.a===k?a.b:a.a)), cy=urCycle(n,me.lon), pl=x=>x===1?'1 планета':x+' планети';
     const in11=LG_P10.filter(x=>x!=='Uranus'&&P(x)&&P(x).house===11).length, inAq=LG_P10.filter(x=>P(x)&&sgn(P(x).lon)===10).length, ang=h0&&[1,4,7,10].includes(h0);
