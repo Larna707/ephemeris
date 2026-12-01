@@ -396,6 +396,7 @@ body.rpprint{padding:16px;max-width:900px;margin:0 auto}
 @media print{ body.rpprint .rpbreak{break-before:page} }
 .ka2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0}.ka2 > div{padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);min-width:0}
 .ka2 .k{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.ka2 h4{margin:2px 0 4px;font-family:var(--f-head);font-size:19px}.ka2 p{margin:4px 0 0;font-size:14px}
+.nzst{list-style:none;padding:0;margin:8px 0}.nzst li{display:grid;grid-template-columns:130px 1fr 48px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.nzr{display:flex;flex-wrap:wrap;gap:4px;min-width:0}.nzchip{font-size:.78em;padding:2px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}.nzchip.pl{background:#e3f4ec;border-color:#9fd3b8;color:#1f6b48}.nzchip.mi{background:#fbe7e4;border-color:#efb3aa;color:#9a3426}.nzt{text-align:right;font-size:1.15em}.nzt.pl{color:#1f8a5a}.nzt.mi{color:#c0442f}.nzages{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.nzage{font-size:.82em;padding:3px 10px;border-radius:12px;background:#eef0fb;border:1px solid #c9cdee}.nzage.past{opacity:.5}.nzage.next{background:#6a5acd;color:#fff;border-color:#6a5acd}@media (max-width:640px){.nzst li{grid-template-columns:1fr 48px}.nzr{grid-column:1/-1;grid-row:2}}
 .khels{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0}.khel{padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--bg);min-width:0;text-align:center}.khel b{font-size:1.6em;display:block}.khel p{font-size:.85em;margin:4px 0 0;overflow-wrap:anywhere}@media (max-width:640px){.khels{grid-template-columns:1fr 1fr}}
 .ka2 .past{border-left:4px solid #8a7fb8}.ka2 .fut{border-left:4px solid #2f9e8f}
 #tab-karma .ectab td{font-family:var(--f-body);white-space:normal}
@@ -9700,7 +9701,22 @@ function runKarma(){
     else if (hq!==ns) H.push(card('','Северният възел и домът (по Ж. Спилър)','Знакът и домът на възела се четат като две страни на един урок.',
       intro+`<div class="ka2"><div class="past"><div class="k">Навикът по дом (${SIGNS[(hq+6)%12]})</div><p>${cap(KA_NS[hq][0])}.</p></div><div class="fut"><div class="k">Урокът по дом (${SIGNS[hq]})</div><p>${cap(KA_NS[hq][1])}.</p></div></div><p><b>Стъпка:</b> ${KA_NS[hq][2]}.</p>`,''));
   }
-  H.push(card('','Асцендентът: кармичната врата','Начинът, по който душата излиза в света и чрез който изразява всичко останало в картата (М. Шулман).',`${sgBadge(as,'Асцендент')}<p>Асцендент <b>${SIGNS[as]}</b>: вратата е ${KA_ASC[as]}.</p><p>Управителят ${yrPN(RUL_MOD[as])} е ${vIn2(SIGNS[sgn(P(RUL_MOD[as]).lon)])}, ${P(RUL_MOD[as]).house} дом: там се насочва енергията, която минава през тази врата.</p>`,''));
+  const YR=365.2422*864e5, ageNow=(Date.now()-n.date)/YR;
+  const nzStr=(lon,noOpp)=>{ let sc=0; const w=[]; P10.forEach(k=>{ const pl=P(k).lon, lum=k==='Sun'||k==='Moon', d=Math.abs(dif(pl,lon));
+      if(d<=6){ sc+=lum?4:3; w.push('съвпад '+mdS(k)+' '+yrPN(k)); } else if(sgn(pl)===sgn(lon)){ sc+=lum?3:2; w.push('в един знак '+mdS(k)+' '+yrPN(k)); }
+      else { const A=[60,90,120].concat(noOpp?[]:[180]).find(A=>Math.abs(d-A)<=5); if(A){ sc+=2; w.push(aspOf(A).n+' '+mdS(k)+' '+yrPN(k)); } else if([30,45,135,150].some(A=>Math.abs(d-A)<=1.5)) sc+=1; } }); return {sc,w}; };
+  { const up=P10.filter(k=>P(k).house>=7).length, dh=up>=7?'up':up<=3?'lo':'', inDh=x=>dh&&((x.house>=7)===(dh==='up'));
+    const rS=nzStr(nn.lon,true), kS=nzStr(sn.lon,true); if(inDh(nn)) rS.sc++; if(inDh(sn)) kS.sc++;
+    const g=lgNotes('NZN:'+ns), gh=lgNotes('NZNH:'+nn.house), ages=[]; for(let i=1;i<=9;i++){ const a=i*9.3, t=new Date(n.date.getTime()+a*YR); ages.push(`<span class="nzage${a<ageNow?' past':''}${a>=ageNow&&(i===1||(i-1)*9.3<ageNow)?' next':''}">${i%2?'обратна фаза':'завръщане'} ~${Math.round(a)} г. (${t.getFullYear()})</span>`); }
+    const st=rS.sc>kS.sc?'Северният възел (Раху) е по-силен: животът по-активно тласка към новото и програмата на въплъщението.':kS.sc>rS.sc?'Южният възел (Кету) е по-силен: миналият опит тежи повече и притегля назад; нужно е съзнателно усилие към Северния.':'Двата възела са равни по сила: важно е развитието да върви с опора и в двата края.';
+    if(g.length) H.push(card('','Лунните възли по Л. Назарова','Кету е съдът с натрупаното, Раху е целта на въплъщението. Колкото по-силни са възлите, толкова по-ясно се усещат техните цикли (школата на П. Глоба).',
+      `<div class="ka2"><div class="past"><div class="k">Южен възел (Кету) · сила ${kS.sc}</div><p>${kS.w.length?kS.w.join(', '):'без пряка връзка с планети'}.</p></div><div class="fut"><div class="k">Северен възел (Раху) · сила ${rS.sc}</div><p>${rS.w.length?rS.w.join(', '):'без пряка връзка с планети'}.</p></div></div>
+      <p><b>${st}</b></p><p><b>Посоката по знак:</b> ${escapeHtml(g[0].t.replace(/^[^:]+:\s*/,''))}</p>${gh.length?`<p><b>По дом (${nn.house}):</b> ${escapeHtml(gh[0].t.replace(/^[^:]+:\s*/,''))}</p>`:''}
+      <p><b>Ритъмът на възлите</b> (±6 месеца): завръщанията проверяват посоката, обратните фази – как ползваме опита.</p><div class="nzages">${ages.join('')}</div>
+      <details><summary>Как Назарова чете възлите</summary>${lgNotesHtml('MET:nznodes')}</details>`,
+      'Кое от Южния възел мога да взема със себе си като опора, вместо да ме дърпа назад?'));
+  }
+  H.push(card('','Асцендентът: кармичната врата','Начинът, по който душата излиза в света и чрез който изразява всичко останало в картата (М. Шулман).',`${sgBadge(as,'Асцендент')}<p>Асцендент <b>${SIGNS[as]}</b>: вратата е ${KA_ASC[as]}.</p><p>Управителят ${yrPN(RUL_MOD[as])} е ${vIn2(SIGNS[sgn(P(RUL_MOD[as]).lon)])}, ${P(RUL_MOD[as]).house} дом: там се насочва енергията, която минава през тази врата.</p>${lgNotes('NZA:'+as).length?`<p><b>Кармичната програма по Л. Назарова:</b> ${escapeHtml(lgNotes('NZA:'+as)[0].t.replace(/^[^:]+:\s*/,''))}</p>`:''}`,''));
   { const mo=P('Moon'), ms=sgn(mo.lon), M=KA_MOON[ms];
     H.push(card('','Луната: спомените на душата','Луната пази емоционалния навик, донесен отпреди: как реагираме автоматично, преди да помислим (по Дж. Хол).',`${sgBadge(ms,'Луна')}<p>Луна <b>${vIn2(SIGNS[ms])}</b>, ${mo.house} дом.</p>
       <div class="ka2"><div class="past"><div class="k">Роли, които душата познава</div><p>${cap(M[0])}. Това не е „доказателство“ за минал живот, а образ на навика: така чувствата реагират, без да се питаме.</p></div>
@@ -9807,12 +9823,46 @@ function runKarma(){
       <p class="note">Орбис: 1,5° за явните и 1° за скритите аспекти (в книгата орбисите не са посочени). Назарова претегля аспектите с точки според точността; тук е показан само броят им.</p>`,
       'Къде в живота си усещам „трябва“ и къде „мога“?'));
   }
+  { const E4=[0,0,0,0], C3=[0,0,0], Q4=[0,0,0,0]; let up=0, ea=0;
+    P10.forEach(k=>{ const x=P(k), z=sgn(x.lon); E4[z%4]++; C3[z%3]++; Q4[Math.floor((x.house-1)/3)]++; if(x.house>=7) up++; if(x.house>=10||x.house<=3) ea++; });
+    const dom=(A,min)=>{ const m=Math.max(...A); return m>=min&&A.filter(v=>v===m).length===1?A.indexOf(m):-1; }, weak=(A,mx)=>A.map((v,i)=>v<=mx?i:-1).filter(i=>i>=0);
+    const dE=dom(E4,4), wE=dE>=0?weak(E4,1):[], dC=dom(C3,5), wC=dC>=0?weak(C3,1):[], dQ=dom(Q4,4), wQ=dQ>=0?weak(Q4,0):[];
+    const EN=['Огън','Земя','Въздух','Вода'], CN=['кардиналния','фиксирания','подвижния'], dH=up>=7?1:up<=3?0:-1, dEW=ea>=7?1:ea<=3?0:-1;
+    const rows=P10.map(k=>{ const x=P(k), z=sgn(x.lon), r=[]; const add=(v,t)=>r.push([v,t]);
+      if((DOMICILE[k]||[]).includes(z)) add(3,'обител'); else if((DOMICILE[k]||[]).map(d=>(d+6)%12).includes(z)) add(-3,'изгнание');
+      if(EXALT[k]===z) add(2,'екзалтация'); else if(EXALT[k]!==undefined&&(EXALT[k]+6)%12===z) add(-2,'падение');
+      if(z%4===dE) add(2,'подчертан елемент'); else if(wE.includes(z%4)) add(-2,'слаб елемент');
+      if(z%3===dC) add(2,'подчертан кръст'); else if(wC.includes(z%3)) add(-2,'слаб кръст');
+      const q=Math.floor((x.house-1)/3); if(q===dQ) add(1,'подчертан квадрант'); else if(wQ.includes(q)) add(-1,'празен квадрант');
+      if(dH>=0) add((x.house>=7)===!!dH?1:-1,dH?'горно полукълбо':'долно полукълбо'); 
+      if(dEW>=0) add((x.house>=10||x.house<=3)===!!dEW?1:-1,dEW?'източно полукълбо':'западно полукълбо');
+      return {k,r,t:r.reduce((a,b)=>a+b[0],0)}; }).sort((a,b)=>b.t-a.t);
+    const chip=([v,t])=>`<span class="nzchip ${v>0?'pl':'mi'}">${t} ${v>0?'+':''}${v}</span>`;
+    H.push(card('','Кармичният статус на планетите (по Л. Назарова)','Първичният статус: с какви качества сме родени. Плюсът е достойнство, на което може да се разчита; минусът е комплекс, който се преработва (школата на П. Глоба).',
+      `<p>Подчертани в картата: ${[dE>=0?'елемент '+EN[dE]:'',dC>=0?CN[dC]+' кръст':'',dQ>=0?(dQ+1)+' квадрант':'',dH>=0?(dH?'горното':'долното')+' полукълбо':'',dEW>=0?(dEW?'източното':'западното')+' полукълбо':''].filter(Boolean).join(', ')||'няма ясно подчертани елементи и сектори'}.</p>
+      <ul class="nzst">${rows.map(x=>`<li><b class="nzname">${yrPN(x.k)}</b><span class="nzr">${x.r.map(chip).join('')||'<span class="nzchip">неутрално</span>'}</span><b class="nzt ${x.t>0?'pl':x.t<0?'mi':''}">${x.t>0?'+':''}${x.t}</b></li>`).join('')}</ul>
+      <p>${rows[0].t>0?`<b>Най-силна опора:</b> ${yrPN(rows[0].k)}${rows[1].t>=rows[0].t-1&&rows[1].t>0?' и '+yrPN(rows[1].k):''}. `:''}${rows[rows.length-1].t<0?`<b>Зона за работа:</b> ${yrPN(rows[rows.length-1].k)}: качествата ѝ се развиват съзнателно, а не идват наготово.`:''}</p>
+      <p class="note">Опростено изчисление: използвани са обител, екзалтация (за седемте класически планети), елементи, кръстове, квадранти и полукълба. Собствените елемент, кръст и зона на планетата по Глоба и Прозерпина не са включени, затова сумите са по-ниски от тези в книгата и „кралски“ статус (±7) тук е рядък.</p>
+      <details><summary>Методът и последователността на анализа</summary>${lgNotesHtml('MET:nzstatus')}${lgNotesHtml('MET:nzprog')}</details>`,
+      'На коя силна планета мога да се опра повече и коя слаба искам да развивам търпеливо?'));
+  }
+  { const li=n.pts.find(x=>x.k==='Lilith'); if(li&&lgNotes('MET:nzlil').length){ const sl=selenaLon(n.date), sh=AC.houseOf(sl,n.hs.cusp), L=nzStr(li.lon), S=nzStr(sl);
+      const nextC=(per,from)=>{ const r=[]; for(let a=per;a<100;a+=per) if(a>ageNow&&r.length<3) r.push(`${Math.round(a)} г. (${new Date(n.date.getTime()+a*YR).getFullYear()})`); return r.join(', '); };
+      const same=sgn(li.lon)===sgn(sl), shN=lgNotes('NZSH:'+sh);
+      H.push(card('','Черната и Бялата Луна: двата морални брояча','Лилит показва изкушението и мястото, където е нужна будност; Селена – натрупаното добро и подкрепата (по Л. Назарова). Нито едната не е присъда.',
+        `<div class="ka2"><div class="past"><div class="k">Черна Луна (Лилит) · сила ${L.sc}</div><p>${vIn2(SIGNS[sgn(li.lon)])}, ${li.house} дом${L.w.length?'; '+L.w.join(', '):''}.</p><p class="note">Цикъл около 9 години; следващите години на будност: ${nextC(8.85)}.</p></div>
+        <div class="fut"><div class="k">Бяла Луна (Селена) · сила ${S.sc}</div><p>${vIn2(SIGNS[sgn(sl)])}, ${sh} дом${S.w.length?'; '+S.w.join(', '):''}.</p><p class="note">Цикъл 7 години; следващите години на подкрепа: ${nextC(7)}.</p></div></div>
+        <p><b>${S.sc>L.sc?'Бялата Луна е по-силна: натрупаното добро и подкрепата отгоре имат превес.':L.sc>S.sc?'Черната Луна е по-силна: изкушенията са по-осезаеми, затова ясните лични граници и будността са важни. Лилит може да работи и за добро, когато човек вижда изкушението и не участва в него.':'Двете Луни са равни по сила: изборът във всяка ситуация е напълно личен.'}</b></p>
+        ${shN.length?`<p><b>Селена в ${sh} дом:</b> ${escapeHtml(shN[0].t.replace(/^[^:]+:\s*/,''))}</p>`:''}${same?'<p class="note">Лилит и Селена са в един знак: тема за ясни лични ценности и разграничаване на доброто от лошото.</p>':''}
+        <details><summary>Какво казва Назарова за двете Луни</summary>${lgNotesHtml('MET:nzlil')}</details>
+        <p class="note">Тълкуванията на Лилит по знаци и домове в книгата са силно плашещи и фаталистични, затова не са включени.</p>`,
+        'Кое изкушение познавам добре и как мога да го видя навреме?')); } }
   // 5. Хирон, ретроградни, 12 дом
   const ch=P('Chiron'), rx=P10.filter(k=>!['Sun','Moon'].includes(k)&&P(k).spd<0), h12=n.pts.filter(x=>x.house===12&&P10.includes(x.k));
   const chA=ch?courseAspects(n).filter(x=>(x.a==='Chiron'||x.b==='Chiron')&&P10.includes(x.a==='Chiron'?x.b:x.a)&&[0,90,180].includes(x.asp)):[];
   H.push(card('5','Раната, повторенията и скритото','Хирон, ретроградните планети и 12 дом.',`<ul class="ntul">
     ${ch?`<li><b>Хирон ${vIn2(SIGNS[sgn(ch.lon)])}, ${ch.house} дом:</b> ${KA_CHI[ch.house-1]}. Раната не изчезва, а се превръща в умение да разбираш и помагаш на другите със същата болка (подробно: раздел „Хирон“).${chA.length?` Свързан с ${chA.map(x=>yrPN(x.a==='Chiron'?x.b:x.a)).join(', ')}: там раната се усеща най-силно.`:''}</li>`:''}
-    <li><b>Ретроградни планети</b> (по М. Шулман: недовършени теми, които душата изживява отново, за да ги доведе докрай): ${rx.length?`${rx.length>=4?'много ретроградни планети: животът е до голяма степен „преговор“ и довършване; растежът е навътре, преди да се види навън.':''}<ul>${rx.map(k=>`<li>${yrPN(k)} (${P(k).house} дом): ${KA_RX[k]}.</li>`).join('')}</ul>`:'няма.'}</li>
+    <li><b>Ретроградни планети</b> (по М. Шулман: недовършени теми, които душата изживява отново, за да ги доведе докрай): ${rx.length?`${rx.length>=4?'много ретроградни планети: животът е до голяма степен „преговор“ и довършване; растежът е навътре, преди да се види навън.':''}<ul>${rx.map(k=>{ const nz=[...lgNotes('NZRX:'+k),...lgNotes('NZRXH:'+k+':'+P(k).house),...(k==='Saturn'?lgNotes('NZRXS:'+sgn(P(k).lon)):[])]; return `<li>${yrPN(k)} (${P(k).house} дом): ${KA_RX[k]}.${nz.length?`<details><summary>По Л. Назарова</summary>${['NZRX:'+k,'NZRXH:'+k+':'+P(k).house].concat(k==='Saturn'?['NZRXS:'+sgn(P(k).lon)]:[]).map(x=>lgNotesHtml(x)).join('')}</details>`:''}</li>`; }).join('')}</ul>`:'няма.'}</li>
     ${(()=>{ const li=n.pts.find(x=>x.k==='Lilith'); return li?`<li><b>Черната Луна (Лилит) ${vIn2(SIGNS[sgn(li.lon)])}, ${li.house} дом:</b> ${KA_LIL[li.house-1]}. Мястото, където отказваме да се подчиним и където се срещаме с отхвърленото в себе си; когато се приеме, става източник на независимост. Подробно: раздел „Черна Луна“.</li>`:''; })()}
     <li><b>12 дом</b> (натрупаното отпреди, несъзнаваното): ${h12.length?h12.map(x=>yrPN(x.k)).join(', ')+'. Тези функции работят „зад кулисите“ и се освобождават чрез уединение, служене и прошка.':`празен; знакът на върха (${SIGNS[sgn(n.hs.cusp[12])]}) и неговият управител ${yrPN(RUL_MOD[sgn(n.hs.cusp[12])])} (${P(RUL_MOD[sgn(n.hs.cusp[12])]).house} дом) показват къде се трупа неизказаното.`}</li></ul>`,
     'Коя болка от миналото мога да превърна в помощ за другите?'));
@@ -9820,7 +9870,7 @@ function runKarma(){
     const rows=[4,8,12].map(h=>{ const cs=sgn(n.hs.cusp[h]), r=RUL_MOD[cs], rt=RUL_TRAD[cs], rp=P(r), inH=n.pts.filter(x=>x.house===h&&(P10.includes(x.k)||x.k==='Chiron')).map(x=>yrPN(x.k));
       const ra=ca.filter(x=>(x.a===r||x.b===r)&&[0,90,180].includes(x.asp)).map(x=>aspOf(x.asp).n+' '+mdS(x.a===r?x.b:x.a)+' '+yrPN(x.a===r?x.b:x.a));
       return `<li><b>${h} дом</b> (${W[h]}): върхът е ${vIn2(SIGNS[cs])}, управител ${yrPN(r)}${rt!==r?' (традиционно '+yrPN(rt)+')':''}, който е ${vIn2(SIGNS[sgn(rp.lon)])}, ${rp.house} дом${ra.length?'; напрегнати аспекти: '+ra.join(', '):''}.${inH.length?' Планети в дома: '+inH.join(', ')+'.':''}</li>`; });
-    H.push(card('','Раницата: водните домове 4, 8 и 12','Водните домове се смятат за кармични: планетите в тях и управителите им носят опит отпреди, който иска да бъде довършен и коригиран.',`<ul class="ntul">${rows.join('')}</ul><p>Управителят показва чрез какво се работи по темата, а напрегнатите му аспекти къде е нужна корекция. Това не е наказание: душата е избрала точно тези условия, за да събере нужния опит.</p>`,'Какво от „раницата“ на рода и миналото мога да оставя, след като го разбера?')); }
+    H.push(card('','Раницата: водните домове 4, 8 и 12','Водните домове се смятат за кармични: планетите в тях и управителите им носят опит отпреди, който иска да бъде довършен и коригиран.',`<ul class="ntul">${rows.join('')}</ul><p>Управителят показва чрез какво се работи по темата, а напрегнатите му аспекти къде е нужна корекция. Това не е наказание: душата е избрала точно тези условия, за да събере нужния опит.</p>${lgNotes('MET:nzhouses').length?`<details><summary>Кармичните домове и осите по Л. Назарова</summary>${lgNotesHtml('MET:nzhouses')}</details>`:''}`,'Какво от „раницата“ на рода и миналото мога да оставя, след като го разбера?')); }
   { const ca=courseAspects(n), sa2=P('Saturn'), hasA=(a,b,L)=>ca.some(x=>((x.a===a&&x.b===b)||(x.a===b&&x.b===a))&&L.includes(x.asp)), F=[];
     const fx=P10.filter(k=>sgn(P(k).lon)%3===1), cardSq=ca.filter(x=>x.asp===90&&P10.includes(x.a)&&P10.includes(x.b)&&sgn(P(x.a).lon)%3===0&&sgn(P(x.b).lon)%3===0);
     const in2=P10.filter(k=>P(k).house===2), soft=ca.filter(x=>[60,120].includes(x.asp)&&P10.includes(x.a)&&P10.includes(x.b)).length;
@@ -10790,7 +10840,7 @@ function runLilith(){
   { const has=k=>lgNotes(k).length>0, sl=selenaLon(n.date), ss=sgn(sl), sh=noT?null:AC.houseOf(sl,n.hs.cusp);
     if(has('P:Lilith')) H.push(card('Черната Луна в моите бележки','От таблиците от курса.',lgNotesHtml('P:Lilith'),''));
     H.push(card('Бялата Луна (Селена)','Втория фокус на лунната орбита; обикаля зодиака за около 7 години (П. Глоба). Изчислено по елементите на Swiss Ephemeris.',
-      `<div class="sgbs">${sgBadge(ss)}${noT?'':plBadge(String(sh),sh+' дом','#7a7a99')}</div><p>Бяла Луна <b>${vIn2(SIGNS[ss])} ${Math.floor(sl%30)}°</b>${noT?'':`, <b>${sh} дом</b> (${hA(sh)})`}. Противоположната точка на Черната Луна по смисъл: къде получаваме светла подкрепа, когато следваме своя път.</p>`+lgNotesHtml('P:Selena')+lgNotesHtml('PS:Selena:'+ss)+(sh?lgNotesHtml('PH:Selena:'+sh):''),''));
+      `<div class="sgbs">${sgBadge(ss)}${noT?'':plBadge(String(sh),sh+' дом','#7a7a99')}</div><p>Бяла Луна <b>${vIn2(SIGNS[ss])} ${Math.floor(sl%30)}°</b>${noT?'':`, <b>${sh} дом</b> (${hA(sh)})`}. Противоположната точка на Черната Луна по смисъл: къде получаваме светла подкрепа, когато следваме своя път.</p>`+lgNotesHtml('P:Selena')+lgNotesHtml('PS:Selena:'+ss)+(sh?lgNotesHtml('PH:Selena:'+sh)+lgNotesHtml('NZSH:'+sh):''),''));
   }
   $('lilOut').innerHTML=H.join('');
 }
