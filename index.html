@@ -11102,6 +11102,20 @@ function mmPanel(t){
       [1,2,3,4,5,6,7,8,9,10,11,12].map(h=>R('ph'+h,`Плутон през ${h} дом`,lgHG(h),h===ph,`TRPH:${h}`).replace(h===ph?'@@':' open','')).join('')+
       [...K,'ASC','MC'].map(k=>R('pa'+k,k==='Pluto'?'Плутон – рожденият Плутон':k==='ASC'?'Плутон – оста Асцендент–Десцендент':k==='MC'?'Плутон – оста MC–IC':`Плутон – ${shortN(k)}`,k==='ASC'||k==='MC'?'':lgPlG(k),hk.has(k),`TRPA:${k}`).replace(' open','')).join('')));
   }
+  if(t==='tr'&&n&&has('MET:urtr')){
+    const now=new Date(), to=new Date(now.getTime()+3*365.25*864e5); let ul=null; try{ ul=AC.lon('Uranus',AC.T(now)); }catch(e){}
+    const uh=ul!=null?AC.houseOf(ul,n.hs.cusp):null, K=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto'], hits=[], nu=n.pts.find(x=>x.k==='Uranus');
+    const tg=K.map(k=>{ const q=n.pts.find(x=>x.k===k); return q?{k,lon:q.lon}:null; }).filter(Boolean).concat([{k:'ASC',lon:n.hs.asc},{k:'MC',lon:n.hs.mc}]);
+    tg.forEach(q=>[0,90,180,120,60].forEach(A=>{ try{ AC.transitHits('Uranus',q.lon,A,now,to).forEach(h=>hits.push({k:q.k,A,d:h.date})); }catch(e){} }));
+    hits.sort((x,y)=>x.d-y.d); const nm=k=>k==='ASC'?'Асцендента':k==='MC'?'MC':k==='Uranus'?'рождения Уран':({Sun:'Слънцето',Moon:'Луната'}[k]||yrPN(k));
+    const g=[]; hits.forEach(x=>{ const l=g.find(z=>z.k===x.k&&z.A===x.A); if(l){ l.e=x.d; l.n++; } else g.push({k:x.k,A:x.A,b:x.d,e:x.d,n:1}); });
+    const cy=nu?urCycle(n,nu.lon):[];
+    C.push(lgCard(++c,'Транзитният Уран',`Дж. Грийн, „Уран: свобода от познатото“.${uh?` Сега Уран е ${vIn2(SIGNS[sgn(ul)])}, в твоя <b>${uh} дом</b>: около 7–8 години освобождаване в тази сфера.`:''}`,
+      (g.length?`<p><b>Аспекти в следващите 3 години:</b> ${g.map(x=>`<b>${aspOf(x.A).n} ${/^[сз]/i.test(nm(x.k))?'със':'с'} ${nm(x.k)}</b>: ${x.n>1?fmtD(x.b)+' – '+fmtD(x.e)+' ('+x.n+' минавания)':fmtD(x.b)}`).join('; ')}.</p>`:'<p>В следващите 3 години Уран не прави точни мажорни аспекти към рождените планети и ъглите.</p>')+
+      (cy.length?`<p><b>Урановите прагове</b> (Уран към рождения Уран):</p><div class="nzages">${cy.map(x=>`<span class="nzage${x.d<Date.now()?' past':''}${x.next?' next':''}">${x.t} ~${x.age} г. (${x.d.getFullYear()})</span>`).join('')}</div>`:'')+
+      R('ut','Как действат транзитите на Уран','',false,'MET:urtr')+R('uc','Циклите на Уран и Сатурн: 21, 42, 63, 84 години','',false,'MET:urcyc')+
+      (uh?R('uh','Архетипът на дома, през който минава Уран сега',lgHG(uh),true,`PH:Uranus:${uh}`):'')));
+  }
   if(t==='cyc'){
     C.push(lgCard(++c,'Цикли (т. 4, урок 10)','Четирите етапа от Асцендента до Асцендента.',R('g','Цикли – общо','',false,'MM4:cyc')+
       ['Mars','Jupiter','Saturn','Uranus','Neptune'].map(k=>R('c'+k,k==='Neptune'?'Нептун и Плутон':`Цикълът на ${shortN(k)}`,lgPlG(k),false,`CYC:${k}`)).join('')));
@@ -11133,6 +11147,9 @@ function mmPanel(t){
         if(has('MM5:satsyn')) C.push(lgCard(++c,'Сатурн в синастрията','Лиз Грийн, „Сатурн. Нов поглед към Стария дявол“, гл. 6.',
           (S.length?`<ul class="ntul">${S.map(x=>`<li>${x.t}</li>`).join('')}</ul>`:'<p>Няма тесни аспекти на Сатурн между двете карти.</p>')+R('sg','Как се чете Сатурн между двама','',false,'MM5:satsyn')+
           [...LG_P10].map(k=>R('sy'+k,k==='Saturn'?'Сатурн – Сатурн':`Сатурн – ${shortN(k)}`,lgPlG(k),sk.has(k),`SYNS:${k}`).replace(' open','')).join(''))); }
+      if(has('MET:ursyn')){ const U=[], chk=(nX,nY,X,Yn)=>{ const st=nX.pts.find(z=>z.k==='Uranus'); if(!st) return; LG_P10.forEach(k=>{ const q=nY.pts.find(z=>z.k===k); if(!q) return; [0,90,180,120,60].forEach(A=>{ const o=Math.abs(Math.abs(dif(st.lon,q.lon))-A); if(o<=(A===0||A===180?5:4)) U.push(`Уран на ${escapeHtml(X)} – ${aspOf(A).n} ${mdS(k)} ${shortN(k)} на ${escapeHtml(Yn)} (${o.toFixed(1)}°)`); }); }); };
+        chk(Y.nA,Y.nB,Y.A,Y.B); chk(Y.nB,Y.nA,Y.B,Y.A);
+        C.push(lgCard(++c,'Уран в синастрията','Дж. Грийн, „Уран: свобода от познатото“, гл. 7.',(U.length?`<ul class="ntul">${U.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p>Няма тесни аспекти на Уран между двете карти.</p>')+R('ug','Как се чете Уран между двама','',false,'MET:ursyn'))); }
       C.push(lgCard(++c,'Аспекти между двете карти по планети','т. 5, урок 9.',[...LG_P10,'Asc'].map(k=>R('x'+k,k==='Asc'?'Асцендент и MC':`Аспекти на ${shortN(k)}`,k==='Asc'?'':lgPlG(k),false,`SYNA:${k}`)).join('')));
       const cusp=h=>{ const a=Y.nA.hs.cusp[h], b=Y.nB.hs.cusp[h]; return norm(a+dif(b,a)/2); }, cc=[0]; for(let h=1;h<=12;h++) cc.push(cusp(h));
       const cp=LG_P10.map(k=>{ const a=Y.nA.pts.find(z=>z.k===k), b=Y.nB.pts.find(z=>z.k===k); if(!a||!b) return null; const m=norm(a.lon+dif(b.lon,a.lon)/2); return {k,m,h:AC.houseOf(m,cc)}; }).filter(Boolean);
@@ -11223,6 +11240,9 @@ function runLangSy(){ const N=lgNatal(), {p,n,noT,P}=N, F=lgFacts(N), E=escapeHt
   if(!noT&&F.crH) C.push(lgCard(++c,`Управителят на картата в ${F.crH} дом`,'',lgNotesHtml('CR:'+F.crH,true)));
   $('lsyOut').innerHTML=C.join(''); }
 // ---- Планети ----
+function urCycle(n,ul){ const YR=365.2422*864e5, L=[]; const nm={90:'квадрат',180:'опозиция',0:'завръщане'};
+  [90,180,0].forEach(A=>{ try{ AC.transitHits('Uranus',ul,A,new Date(n.date.getTime()+10*YR),new Date(n.date.getTime()+90*YR)).forEach(h=>{ const g=L.find(z=>z.A===A&&Math.abs(h.date-z.d)<4*YR); if(!g) L.push({A,d:h.date}); }); }catch(e){} });
+  L.sort((x,y)=>x.d-y.d); let nx=false; return L.map(x=>{ const age=Math.round((x.d-n.date)/YR), r={t:x.A===90?(age<40?'първа квадратура':'последна квадратура'):nm[x.A],age,d:x.d}; if(!nx&&x.d>Date.now()){ r.next=true; nx=true; } return r; }); }
 function runLangPl(){ const N=lgNatal(), {n,noT,P}=N, k=store.get('lg_pl','Sun'), L=LG_P[k], E=escapeHtml, me=P(k);
   const s0=me?sgn(me.lon):null, h0=me&&!noT?me.house:null;
   let H=`<div class="lgchips">${LG_PL.map(x=>lgChip(x===k,x,`${BY[x]?BY[x].g:''} ${shortN(x)}`,LG_C[x],false,'lpl')).join('')}<button type="button" class="lgchip" style="--lc:#1f5b52" data-goto="chi">⚷ Хирон</button><button type="button" class="lgchip" style="--lc:#4a1a45" data-goto="lil">⚸ Черна Луна</button></div><div class="lgsel"></div>`;
@@ -11233,6 +11253,14 @@ function runLangPl(){ const N=lgNatal(), {n,noT,P}=N, k=store.get('lg_pl','Sun')
     C.push(lgCard(++c,`${gw('Твоят',k)} ${shortN(k)}`,'',`<p><b>${cap(lgNm(k))} ${vIn2(SIGNS[s0])} ${Math.floor(me.lon%30)}°</b>${me.spd<0?' (ретрограден)':''}${h0?`, в <b>${h0} дом</b>`:''}.${d?` Планетата е в <b style="color:${d[2]}">${d[0]}</b>.`:''}${rl.length?` Управлява ${rl.map(h=>h+' дом').join(', ')}: темите на ${rl.length>1?'тези домове':'този дом'} се проявяват чрез нея.`:''}</p>
      ${as.length?`<p><b>Аспекти:</b> ${as.map(a=>`${aspOf(a.asp).g} ${aspOf(a.asp).n} с ${a.a===k?yrPN(a.b):yrPN(a.a)} (${a.o.toFixed(1)}°)`).join('; ')}.</p>`:''}
      <p class="note">По-долу твоите положения са отворени и маркирани „при теб“.</p>`));
+  }
+  if(k==='Uranus'&&me&&lgNotes('MET:urgr').length){ const as=N.asp.filter(a=>a.a===k||a.b===k).filter(a=>LG_P10.includes(a.a===k?a.b:a.a)&&P(a.a===k?a.b:a.a)), cy=urCycle(n,me.lon), pl=x=>x===1?'1 планета':x+' планети';
+    const in11=LG_P10.filter(x=>x!=='Uranus'&&P(x)&&P(x).house===11).length, inAq=LG_P10.filter(x=>P(x)&&sgn(P(x).lon)===10).length, ang=h0&&[1,4,7,10].includes(h0);
+    C.push(lgCard(++c,'Уран по Джеф Грийн: свобода от познатото','Освобождаване от условностите на семейството, обществото и миналото, за да станеш това, което си по същност.',
+      `<p><b>${cap(lgNm(k))} ${vIn2(SIGNS[s0])}${h0?`, ${h0} дом`:''}${me.spd<0?', ретрограден':''}.</b> Силата на урановото в картата: ${[ang?'Уран е в ъглов дом':'',in11?pl(in11)+' в 11 дом':'',inAq?pl(inAq)+' във Водолей':''].filter(Boolean).join(', ')||'умерена (без ъгъл, 11 дом или Водолей)'}. Колкото по-силно е, толкова по-ясно е усещането „различен съм“.</p>
+      ${as.length?`<p><b>Функции в ускорено освобождаване</b> (аспекти на Уран):</p><ul class="ntul">${as.map(a=>{ const o=a.a===k?a.b:a.a; return `<li><b>${yrPN(o)}</b> ${aspOf(a.asp).n}: темата на ${shortN(o)} иска свой, нестандартен израз; ${[90,180,0].includes(a.asp)?'промяната идва с внезапни сътресения':a.asp===150?'промяната иска постоянно пренастройване':'промяната идва по-плавно, чрез прозрения'}.</li>`; }).join('')}</ul>`:'<p>Уран няма мажорни аспекти: освобождаването минава най-вече през дома му.</p>'}
+      <p><b>Урановите прагове в живота ти</b> (Уран към рождения Уран):</p><div class="nzages">${cy.map(x=>`<span class="nzage${x.d<Date.now()?' past':''}${x.next?' next':''}">${x.t} ~${x.age} г. (${x.d.getFullYear()})</span>`).join('')}</div>
+      <details><summary>Как Грийн чете Уран</summary>${lgNotesHtml('MET:urgr')}</details><details><summary>Циклите на Уран и Сатурн: 21, 42, 63, 84 години</summary>${lgNotesHtml('MET:urcyc')}</details>`));
   }
   if(k==='Pluto'&&me&&lgNotes('MET:grpl').length){ const pp=norm(me.lon+180), ppS=sgn(pp), ppH=h0?(h0+5)%12+1:null, as=N.asp.filter(a=>a.a===k||a.b===k), hard=as.filter(a=>[90,180,0].includes(a.asp)).length;
     const ph=o=>{ const d=((P(o).lon-me.lon)%360+360)%360; return d<180?'нарастваща фаза: нещо ново се изгражда':'намаляваща фаза: нещо старо се довършва и пуска'; };
