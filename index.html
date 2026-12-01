@@ -396,6 +396,7 @@ body.rpprint{padding:16px;max-width:900px;margin:0 auto}
 @media print{ body.rpprint .rpbreak{break-before:page} }
 .ka2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0}.ka2 > div{padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);min-width:0}
 .ka2 .k{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.ka2 h4{margin:2px 0 4px;font-family:var(--f-head);font-size:19px}.ka2 p{margin:4px 0 0;font-size:14px}
+.khels{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0}.khel{padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--bg);min-width:0;text-align:center}.khel b{font-size:1.6em;display:block}.khel p{font-size:.85em;margin:4px 0 0;overflow-wrap:anywhere}@media (max-width:640px){.khels{grid-template-columns:1fr 1fr}}
 .ka2 .past{border-left:4px solid #8a7fb8}.ka2 .fut{border-left:4px solid #2f9e8f}
 #tab-karma .ectab td{font-family:var(--f-body);white-space:normal}
 #tab-karma .controls,#tab-karma .field,#tab-karma select{max-width:100%;min-width:0}
@@ -9678,7 +9679,13 @@ function runKarma(){
     <div class="past"><div class="k">Южен възел ${vIn2(SIGNS[(ns+6)%12])} · старият навик</div><p>${cap(NSx[0])}. Това е „резервоарът“ от умения отпреди: полезно е да се ползва като опора, но не и да се живее в него.</p></div>
     <div class="fut"><div class="k">Северен възел ${vIn2(SIGNS[ns])} · урокът сега</div><p>${cap(NSx[1])}. Първите стъпки изглеждат самотни и несигурни; след това всяка пречка става стъпало.</p></div></div>
     <p><b>Една практична стъпка:</b> ${NSx[2]}.</p>
-    <p>Сферите на живота: старото в ${sn.house} дом (${hs(sn.house)}), новото в ${nn.house} дом (${hs(nn.house)}).</p>`,
+    <p>Сферите на живота: старото в ${sn.house} дом (${hs(sn.house)}), новото в ${nn.house} дом (${hs(nn.house)}).</p>
+    ${(()=>{ const sS=sgn(P('Sun').lon), mS=sgn(P('Moon').lon), sS2=(ns+6)%12, f=[];
+      if(ns===sS) f.push('Северният възел е в знака на Слънцето: целта е силна и спешна, качествата на знака трябва да се развият съзнателно.');
+      if(sS2===mS) f.push('Южният възел е в знака на Луната: емоционалната привързаност към стария модел е голяма, затова излизането от него иска повече търпение.');
+      if(ns===mS) f.push('Северният възел е в знака на Луната: душата знае как да върви напред, но навикът може да я задържа.');
+      if(sS2===sS) f.push('Южният възел е в знака на Слънцето: силните качества на знака трябва да се изразят зряло, а не по стария начин.');
+      const g=lgNotes('KHN:'+ns); return (g.length?`<p><b>Кармичната цел по Дж. Хол:</b> ${escapeHtml(g[0].t.replace(/^[^:]+:\s*/,''))}</p>`:'')+f.map(x=>`<p class="note">${x}</p>`).join('')+(lgNotes('MET:khnodes').length?`<details><summary>Как Дж. Хол чете възлите</summary>${lgNotesHtml('MET:khnodes')}</details>`:''); })()}`,
     'Кога за последно избрах удобното от Южния възел, а не новото от Северния?'));
   { const hq=(nn.house-1)%12, SP=KB.SPILLER, E=escapeHtml, ul=a=>`<ul class="ntul">${a.map(x=>`<li>${E(x)}</li>`).join('')}</ul>`, par=a=>a.map(x=>`<p>${E(x)}</p>`).join('');
     const block=(i,full)=>{ const x=SP[String(i)]; if(!x) return ''; return `<div class="ka2"><div class="past"><div class="k">От какво да се освободите</div>${ul(x.rel)}</div><div class="fut"><div class="k">Какво да развивате</div>${ul(x.dev)}</div></div>
@@ -9698,7 +9705,8 @@ function runKarma(){
     H.push(card('','Луната: спомените на душата','Луната пази емоционалния навик, донесен отпреди: как реагираме автоматично, преди да помислим (по Дж. Хол).',`${sgBadge(ms,'Луна')}<p>Луна <b>${vIn2(SIGNS[ms])}</b>, ${mo.house} дом.</p>
       <div class="ka2"><div class="past"><div class="k">Роли, които душата познава</div><p>${cap(M[0])}. Това не е „доказателство“ за минал живот, а образ на навика: така чувствата реагират, без да се питаме.</p></div>
       <div class="fut"><div class="k">От какво се храни</div><p>${cap(M[1])}.</p></div></div>
-      <p><b>Растежът:</b> ${M[2]}. Сферата, в която навикът се вижда най-ясно: ${hs(mo.house)}.</p>`,
+      <p><b>Растежът:</b> ${M[2]}. Сферата, в която навикът се вижда най-ясно: ${hs(mo.house)}.</p>
+      ${lgNotes('KHM:'+ms).length?`<details><summary>По книгата на Дж. Хол: Луна ${vIn2(SIGNS[ms])}</summary>${lgNotesHtml('KHM:'+ms)}</details>`:''}`,
       'В коя ситуация тази седмица реагирах „по стария начин“?'));
   }
   { const pf=norm(n.hs.asc+P('Moon').lon-P('Sun').lon), pfs=sgn(pf), pfh=AC.houseOf(pf,n.hs.cusp), _pf=(SUM.pf={s:pfs,h:pfh}), SF=KB.SHULF, E=escapeHtml, par=a=>a.map(x=>`<p>${E(x)}</p>`).join('');
@@ -9707,6 +9715,25 @@ function runKarma(){
       <p>Противоположната точка (${vIn2(SIGNS[(pfs+6)%12])}, ${(pfh+5)%12+1} дом) Шулман нарича точка на безличното съзнание: там радостта идва, когато човек престане да я търси само за себе си.</p>
       ${SF?`<details><summary>По книгата: Локус фортуна в ${pfh} дом</summary><div class="ntx">${par(SF.h[pfh-1])}</div></details><details><summary>По книгата: Локус фортуна ${vIn2(SIGNS[pfs])}</summary><div class="ntx">${par(SF.s[pfs])}</div></details>`:''}`,
       'Кога последно изпитах радост без причина? Какво правех тогава?'));
+  }
+  { const EL=[['fire','Огън','#e0663a'],['earth','Земя','#6f9a3c'],['air','Въздух','#3d8fd1'],['water','Вода','#6a5acd']], cnt=[[],[],[],[]];
+    P10.forEach(k=>{ const pt=P(k); if(pt) cnt[sgn(pt.lon)%4].push(k); });
+    const bars=EL.map(([k,nm,col],i)=>`<div class="khel" style="border-top:4px solid ${col}"><div class="k">${nm}</div><b style="color:${col}">${cnt[i].length}</b><p>${cnt[i].map(yrPN).join(', ')||'няма планети'}</p></div>`).join('');
+    const ex=EL.filter((x,i)=>cnt[i].length>3), no=EL.filter((x,i)=>!cnt[i].length);
+    const dl=x=>lgNotes('KHE:'+x[0]).length?`<details><summary>По книгата: ${x[1]}</summary>${lgNotesHtml('KHE:'+x[0])}</details>`:'';
+    H.push(card('','Елементите: какво душата познава и какво учи','Баланс на огън, земя, въздух и вода в десетте планети (по Дж. Хол, „Астрология на минали животи“).',`<div class="khels">${bars}</div>
+      <p>${ex.length?`<b>Натрупан опит:</b> ${ex.map(x=>x[1].toLowerCase()).join(', ')} (повече от три планети): позната територия и сила, но и навик, в който е лесно да се затвориш. `:''}${no.length?`<b>Незнайна територия:</b> ${no.map(x=>x[1].toLowerCase()).join(', ')} (няма планети): урок, който често идва отвън, чрез хора, които го носят силно. `:''}${!ex.length&&!no.length?'Елементите са сравнително балансирани: няма силно натрупване или пълна липса.':''}</p>
+      ${[...ex,...no].map(dl).join('')}${lgNotesHtml('KHE:rule')}`,
+      no.length?`Как мога да внеса малко ${no[0][1].toLowerCase()} в ежедневието си тази седмица?`:'Кой елемент ползвам по навик и кой оставям на другите?'));
+  }
+  { const KP=['Sun','Moon','Jupiter','Saturn','Uranus','Neptune','Pluto','Chiron'], by={};
+    n.pts.filter(x=>(P10.includes(x.k)||x.k==='Chiron')&&x.house).forEach(x=>(by[x.house]=by[x.house]||[]).push(x.k));
+    const hh=Object.keys(by).map(Number).filter(h=>lgNotes('KHH:'+h).length&&(by[h].some(k=>KP.includes(k))||[2,8,12].includes(h))).sort((a,b)=>(b===12)-(a===12)||a-b);
+    if(hh.length) H.push(card('','Домовете: хранилища на миналото','Кармично значими планети по домове: Сатурн, Хирон, Юпитер и високите планети, а 2, 8 и 12 дом винаги (по Дж. Хол).',
+      `<p>Хол използва системата Плацидус: размерът на дома и броят планети в него също говорят. 2 дом е „кармичната кредитна карта“ с натрупаните дарби, 12 дом е „дефицитът“ по нея, 8 дом пази старите обети и загуби.</p>
+      <ul class="ntul">${hh.map(h=>`<li><b>${h} дом</b> (${hs(h)}): ${by[h].map(yrPN).join(', ')}<details><summary>Какво казва книгата</summary>${lgNotesHtml('KHH:'+h)}</details></li>`).join('')}</ul>
+      <p class="note">Това са образи на нагласи, донесени отпреди, а не доказателства за минал живот; всяка тема може да се промени съзнателно.</p>`,
+      'Кой дар от 2 дом ползвам твърде малко и коя тема от 12 дом е време да пусна?'));
   }
   // 2. Плутон и възлите
   const cSN=C.asp(pl.lon,sn.lon,[0],8), cNN=C.asp(pl.lon,nn.lon,[0],8), sq=C.asp(pl.lon,nn.lon,[90],8);
@@ -9794,6 +9821,19 @@ function runKarma(){
       const ra=ca.filter(x=>(x.a===r||x.b===r)&&[0,90,180].includes(x.asp)).map(x=>aspOf(x.asp).n+' '+mdS(x.a===r?x.b:x.a)+' '+yrPN(x.a===r?x.b:x.a));
       return `<li><b>${h} дом</b> (${W[h]}): върхът е ${vIn2(SIGNS[cs])}, управител ${yrPN(r)}${rt!==r?' (традиционно '+yrPN(rt)+')':''}, който е ${vIn2(SIGNS[sgn(rp.lon)])}, ${rp.house} дом${ra.length?'; напрегнати аспекти: '+ra.join(', '):''}.${inH.length?' Планети в дома: '+inH.join(', ')+'.':''}</li>`; });
     H.push(card('','Раницата: водните домове 4, 8 и 12','Водните домове се смятат за кармични: планетите в тях и управителите им носят опит отпреди, който иска да бъде довършен и коригиран.',`<ul class="ntul">${rows.join('')}</ul><p>Управителят показва чрез какво се работи по темата, а напрегнатите му аспекти къде е нужна корекция. Това не е наказание: душата е избрала точно тези условия, за да събере нужния опит.</p>`,'Какво от „раницата“ на рода и миналото мога да оставя, след като го разбера?')); }
+  { const ca=courseAspects(n), sa2=P('Saturn'), hasA=(a,b,L)=>ca.some(x=>((x.a===a&&x.b===b)||(x.a===b&&x.b===a))&&L.includes(x.asp)), F=[];
+    const fx=P10.filter(k=>sgn(P(k).lon)%3===1), cardSq=ca.filter(x=>x.asp===90&&P10.includes(x.a)&&P10.includes(x.b)&&sgn(P(x.a).lon)%3===0&&sgn(P(x.b).lon)%3===0);
+    const in2=P10.filter(k=>P(k).house===2), soft=ca.filter(x=>[60,120].includes(x.asp)&&P10.includes(x.a)&&P10.includes(x.b)).length;
+    F.push(['Карма на заслугата (дарбите)',in2.length?`Планети във 2 дом: ${in2.map(yrPN).join(', ')}. Хармонични аспекти: ${soft}. Това са донесени умения, които могат да се ползват смело.`:`2 дом е празен; дарбите се четат по хармоничните аспекти (${soft}) и по управителя на 2 дом.`]);
+    if([2,8].includes(sa2.house)||sgn(sa2.lon)===1||hasA('Saturn','Jupiter',[0,90,180])) F.push(['Стар обет за лишение',`Сатурн ${[2,8].includes(sa2.house)?'в '+sa2.house+' дом':sgn(sa2.lon)===1?'в Телец':'в напрегнат аспект с Юпитер'}: възможно е чувство за недостойнство за изобилие. По Хол такъв „обет“ може съзнателно да бъде отменен и заменен с ново намерение.`]);
+    if(sa2.house===8&&hasA('Mars','Venus',[0,90,180])) F.push(['Стар обет за въздържание','Сатурн в 8 дом и напрегнат аспект Марс–Венера: стара сдържаност в близостта, която може да бъде пусната постепенно и с доверие.']);
+    if(fx.length>=4) F.push(['Карма на нагласите и „въртележката“',`${fx.length} планети във фиксирани знаци (${fx.map(yrPN).join(', ')}): стари реакции се повтарят, докато не се промени гледната точка. Ключът е гъвкавостта.`]);
+    if(P('Neptune').house===12||nn.house===12) F.push(['Изкупителна карма',`${P('Neptune').house===12?'Нептун':'Северният възел'} в 12 дом: желание да се поправи или компенсира. Важно е служенето да не става саможертва.`]);
+    if(cardSq.length) F.push(['Карма в процес на създаване',`Квадратури между кардинални знаци: ${cardSq.map(x=>yrPN(x.a)+' – '+yrPN(x.b)).join(', ')}. Тук сегашните избори създават бъдещето; нищо не е предрешено.`]);
+    H.push(card('','Видове карма в картата (по Дж. Хол)','Кои от кармичните модели на Джуди Хол се виждат в тази карта. Картата показва нагласи и възможности, не присъди.',
+      `<ul class="ntul">${F.map(([t,x])=>`<li><b>${t}:</b> ${x}</li>`).join('')}</ul>${lgNotes('MET:khtypes').length?`<details><summary>Видовете карма по Дж. Хол</summary>${lgNotesHtml('MET:khtypes')}</details>`:''}`,
+      'Кой от тези модели разпознавам и какво ново намерение мога да поставя вместо стария?'));
+  }
   // 6. Транзити
   const to=new Date(now.getTime()+5*365.25*864e5), ev=[];
   const tgt=[['Pluto',pl.lon,'наталния Плутон'],['Node',nn.lon,'Северния възел'],['SNode',sn.lon,'Южния възел'],['PP',norm(pl.lon+180),'полярната точка на Плутон']];
