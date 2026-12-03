@@ -11139,6 +11139,22 @@ function mmPanel(t){
       [1,2,3,4,5,6,7,8,9,10,11,12].map(h=>R('ph'+h,`Плутон през ${h} дом`,lgHG(h),h===ph,`TRPH:${h}`).replace(h===ph?'@@':' open','')).join('')+
       [...K,'ASC','MC'].map(k=>R('pa'+k,k==='Pluto'?'Плутон – рожденият Плутон':k==='ASC'?'Плутон – оста Асцендент–Десцендент':k==='MC'?'Плутон – оста MC–IC':`Плутон – ${shortN(k)}`,k==='ASC'||k==='MC'?'':lgPlG(k),hk.has(k),`TRPA:${k}`).replace(' open','')).join('')));
   }
+  if(t==='tr'&&n&&has('MET:dnrx')){
+    const now=new Date(), D=864e5, K=['Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto','Chiron'], per=[];
+    K.forEach(k=>{ let st=[]; try{ st=AC.stations(k,new Date(now-200*D),new Date(+now+600*D)); }catch(e){}
+      let r=null; st.forEach(x=>{ if(x.kind==='stationR') r=x; else if(x.kind==='stationD'){ per.push({k,b:r?r.date:null,e:x.date,l0:r?r.lon:null,l1:x.lon}); r=null; } });
+      if(r) per.push({k,b:r.date,e:null,l0:r.lon,l1:null}); });
+    const vis=per.filter(x=>(!x.e||x.e>now)&&(!x.b||x.b<=+now+365*D)).sort((x,y)=>(x.b||0)-(y.b||0));
+    const hs=l=>l==null?'':AC.houseOf(l,n.hs.cusp);
+    let pr=[]; K.forEach(k=>{ try{ AC.stations(k,n.date,new Date(+n.date+95*D)).forEach(x=>pr.push({k,age:Math.round((x.date-n.date)/D),kind:x.kind})); }catch(e){} });
+    const nr=K.filter(k=>{ const q=n.pts.find(z=>z.k===k); return q&&q.spd<0; });
+    C.push(lgCard(++c,'Ретроградните планети: какво се връща за довършване','С. Дончева, „Астрология“: ретроградното движение връща старото и недовършеното – шанс да се приключи по нов начин.',
+      `<ul class="ntul">${vis.map(x=>{ const on=x.b&&x.b<=now, h=hs(on?AC.lon(x.k,AC.T(now)):x.l0); return `<li${on?' class="now"':''}><b>${yrPN(x.k)}</b> ${on?'<b>ретрограден сега</b>':'ретрограден'}: ${x.b?fmtD(x.b):'преди'} – ${x.e?fmtD(x.e):'—'}${h?`, в твоя ${h} дом`:''}.</li>`; }).join('')}</ul>
+      ${nr.length?`<p><b>В рождената ти карта ретроградни:</b> ${nr.map(yrPN).join(', ')}. Текстовете са в редовете на съответната планета в раздела „Планети“.</p>`:''}
+      ${pr.length?`<p><b>Обръщане по прогресия</b> (ден = година): ${pr.map(x=>`${yrPN(x.k)} ${x.kind==='stationR'?'става ретрограден':'става директен'} около ${x.age} г. (${new Date(+n.date+x.age*365.2422*D).getFullYear()})`).join('; ')}.</p>`:'<p>В прогресиите до 95 г. няма смяна на посоката на планетите.</p>'}`+
+      R('dx0','Как Дончева чете ретроградните планети','',false,'MET:dnrx')+R('dx1','Обръщане по прогресия','',false,'MET:dnprx')+
+      K.map(k=>R('dx'+k,`Ретрограден ${shortN(k)} по транзит`,lgPlG(k),vis.some(x=>x.k===k&&x.b&&x.b<=now),`TRRX:${k}`).replace(' open','')).join('')));
+  }
   if(t==='tr'&&n&&has('MET:neptr')){
     const now=new Date(), to=new Date(now.getTime()+3*365.25*864e5); let nl=null; try{ nl=AC.lon('Neptune',AC.T(now)); }catch(e){}
     const nh=nl!=null?AC.houseOf(nl,n.hs.cusp):null, K=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto'], hits=[];
