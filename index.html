@@ -282,6 +282,7 @@ th{background:var(--panel)}
 table.trrt td,table.trrt th{text-align:center;font-family:var(--f-body);font-size:13px;white-space:normal;vertical-align:middle}table.trrt td.l,table.trrt th.l{white-space:nowrap;text-align:left}table.trrt .sym{font-family:var(--f-sym);font-size:17px;color:var(--gold)}.trtoday{min-width:7.5em}
 .trrh>summary{cursor:pointer;list-style:none}.trrh>summary::-webkit-details-marker{display:none}
 .drscroll{max-height:620px;overflow-y:auto;padding-right:6px}
+.dptab tr.dprow{cursor:pointer}.dptab tr.dprow:hover td{background:color-mix(in srgb,var(--gold) 10%,transparent)}.dptab tr.dpnow td{background:color-mix(in srgb,#2e7d4f 12%,transparent)}.dptab td{font-size:13px;vertical-align:top}.dptab tr.ecdet td{font-size:13px;line-height:1.5}
 .drh{margin:14px 0 6px;font-size:14px;letter-spacing:.02em;color:var(--muted)}
 .drul li{margin-bottom:10px;line-height:1.5}
 table.drpair{font-size:12px}td.drpc{cursor:pointer;line-height:1.25}td.drpc:hover{background:color-mix(in srgb,var(--gold) 12%,transparent)}.drpy{display:block;font-size:10.5px}.drpp{color:var(--muted);margin-right:4px}.drpn{color:#2e7d4f;font-weight:600}.drpnow{outline:1px solid #2e7d4f;border-radius:4px;padding:0 2px}table.drpair td,table.drpair th{padding:3px 6px;white-space:nowrap}
@@ -513,6 +514,7 @@ body.rpprint{padding:16px;max-width:900px;margin:0 auto}
       <button role="tab" data-tab="yr">Годишна прогноза</button>
       <button role="tab" data-tab="pd">Прогресии</button>
       <button role="tab" data-tab="dir">Дирекции</button>
+      <button role="tab" data-tab="dirp">Дирекции: преминавания</button>
       <button role="tab" data-tab="sr">Солар и лунар</button>
       <button role="tab" data-tab="cyc">Цикли и възрасти</button>
       <button role="tab" data-tab="gc">Големи цикли и Уран</button>
@@ -1035,6 +1037,27 @@ body.rpprint{padding:16px;max-width:900px;margin:0 auto}
     <div class="panel" style="margin-top:18px"><h2>Хронология на дирекциите</h2><p class="note">Ключовите дирекции за период от живота: ъглите и светлините. Полезна е за преглед на миналото и за ректификация.</p>
       <div class="controls"><label class="field"><span>От възраст</span><input type="number" id="drLY0" min="0" max="100"></label><label class="field"><span>До възраст</span><input type="number" id="drLY1" min="0" max="100"></label><label class="field" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="drLAng" checked> <span>Само ъглите</span></label><label class="field" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="drLHard" checked> <span>Само съвпад, квадрат, опозиция</span></label><button class="primary" type="button" id="drLGo">Покажи</button></div>
       <div id="drLOut"></div></div>
+  </section>
+
+  <section id="tab-dirp" role="tabpanel" hidden>
+    <div class="panel">
+      <h2 id="dpHead">Дирекции: преминавания</h2>
+      <p class="int-hint">Като тройното преминаване, но за дирекциите: дирекционният промисор (натална планета, възел или връх на дом, придвижен с дъгата) прави аспект или ингресия към неподвижен акцептор (натална планета, точка, връх на дом или граница на знак). Аспектът действа от 1° преди до 1° след точността: при символичните дирекции това са три години – годината преди, годината на точния аспект и годината след него.</p>
+      <div class="controls">
+        <label class="field"><span>Промисор (дирекционен)</span><select id="dpProm"></select></label>
+        <label class="field"><span>Аспект</span><select id="dpAsp"></select></label>
+        <label class="field"><span>Акцептор (натален)</span><select id="dpAcc"></select></label>
+        <label class="field"><span>Мярка</span><select id="dpKind"></select></label>
+      </div>
+      <div class="controls">
+        <label class="field"><span>От година</span><input type="number" id="dpFrom" min="1900" max="2100" style="width:6.5em"></label>
+        <label class="field"><span>До година</span><input type="number" id="dpTo" min="1900" max="2100" style="width:6.5em"></label>
+        <button class="primary" type="button" id="dpRun">Намери преминаванията</button>
+        <span class="status" id="dpStatus"></span>
+      </div>
+      <p class="note">Натиснете ред, за да видите тълкуването по метода на Левин. Зеленият ред е аспект, който действа в момента.</p>
+    </div>
+    <div class="panel" style="margin-top:18px"><div class="scroll"><table id="dpTable" class="ectab dptab"></table></div></div>
   </section>
 
   <section id="tab-rp" role="tabpanel" hidden>
@@ -8543,7 +8566,7 @@ INTX.initUI();
 
 
 // =============== TABS ===============
-const TABS=['eph','moon','ecl','herm','med','apsy','rul','lots','karma','lil','chi','rp','chart','nt','pr','ps','yr','ai','dh','sky','an','tr','pass','hs','sr','pd','dir','kw','syn','hor','rect','cyc','gc','jr','lpl','lsg','lhs','las','lsy'];
+const TABS=['dirp','eph','moon','ecl','herm','med','apsy','rul','lots','karma','lil','chi','rp','chart','nt','pr','ps','yr','ai','dh','sky','an','tr','pass','hs','sr','pd','dir','kw','syn','hor','rect','cyc','gc','jr','lpl','lsg','lhs','las','lsy'];
 tab = store.get('tab','eph'); if (!TABS.includes(tab)) tab='eph';
 function showTab(t){
   tab=t; store.set('tab',t);
@@ -8562,6 +8585,7 @@ function render(){
   else if (tab==='sr') runSR();
   else if (tab==='pd') runPD();
   else if (tab==='dir') runDir();
+  else if (tab==='dirp') runDirP();
   else if (tab==='rect') initRect();
   else if (tab==='kw') { kwRender(); refRender(); hrRender(); }
   else if (tab==='herm') runHerm();
@@ -10624,6 +10648,41 @@ function drThemeYears(n, thk, y0, y1, o){
   }
   return res;
 }
+function runDirP(){
+  const p=active(), n=natalOf(p), noT=!!store.get('notime_'+p.id,false), PT=drPts(n).map(x=>x.k), yNow=new Date().getFullYear();
+  if(!$('dpProm').options.length){
+    const ptO=PT.map(k=>[k,drNameN(k)]), cuO=[1,2,3,4,5,6,7,8,9,10,11,12].map(h=>['h'+h,drCuspN(h)+(h%3===1?'':` (${h} дом)`)]);
+    fillSelect($('dpProm'),[['all','Всички'],['pl','Всички планети и възли'],['cu','Всички върхове на домове'],...ptO,...cuO],store.get('dpProm','all'));
+    fillSelect($('dpAcc'),[['all','Всички'],['pl','Всички планети и възли'],['cu','Всички върхове на домове'],['sign','Граница на знак (ингресия)'],...ptO,...cuO],store.get('dpAcc','all'));
+    fillSelect($('dpAsp'),[['maj','Мажорни аспекти и ингресии'],['all','Всички аспекти и ингресии'],['ing','Само ингресии'],...DR_ALL.map(a=>[String(a),DR_ASP[a]+(a&&!/°/.test(DR_ASP[a])?` (${a}°)`:'')])],store.get('dpAsp','maj'));
+    fillSelect($('dpKind'),DR_KINDS,store.get('drKind','one'));
+    $('dpFrom').value=store.get('dpFrom',yNow-2); $('dpTo').value=store.get('dpTo',yNow+8);
+    ['dpProm','dpAcc','dpAsp','dpKind'].forEach(id=>$(id).addEventListener('change',()=>{ store.set(id,$(id).value); runDirP(); }));
+    $('dpRun').addEventListener('click',()=>{ store.set('dpFrom',+$('dpFrom').value); store.set('dpTo',+$('dpTo').value); runDirP(); });
+    $('dpTable').addEventListener('click',e=>{ const tr=e.target.closest('tr[data-i]'); if(!tr) return; const d=tr.nextElementSibling; if(d&&d.classList.contains('ecdet')) d.hidden=!d.hidden; });
+  }
+  $('dpHead').textContent='Дирекции: преминавания · '+p.name;
+  const kind=$('dpKind').value, y0=Math.min(+$('dpFrom').value,+$('dpTo').value), y1=Math.max(+$('dpFrom').value,+$('dpTo').value);
+  const dA=new Date(Date.UTC(y0,0,1)), dB=new Date(Date.UTC(y1,11,31)), x0=drArc(n,dA,kind), x1=drArc(n,dB,kind);
+  const aS=$('dpAsp').value, aspSet=aS==='maj'?DR_MAJ:aS==='all'||aS==='ing'?DR_ALL:[+aS], ingOK=aS==='maj'||aS==='all'||aS==='ing', aspOK=aS!=='ing';
+  let fs=drFactors(n,Math.max(0,x0-1),x1+1,{all:true,noT});
+  // връх -> натален връх
+  if(!noT){ [1,2,3,4,5,6].forEach(h=>[1,2,3,4,5,6].forEach(g=>{ if(g===h) return; DR_ALL.filter(a=>a<=90).forEach(a=>{ [a,-a].forEach((sg,i)=>{ if(i===1&&(a===0||a===180)) return; let x=norm(n.hs.cusp[g]+sg-n.hs.cusp[h]); while(x<x0-2) x+=360; for(;x<=x1+2;x+=360) if(x>0.05) fs.push({t:6,h,g,a,x}); }); }); })); }
+  const pm=$('dpProm').value, am=$('dpAcc').value;
+  const promOf=f=>f.t===1||f.t===4||f.t===5?f.pk:'h'+f.h, accOf=f=>f.t===1?'h'+f.h:f.t===2||f.t===4?f.qk:f.t===6?'h'+f.g:'sign';
+  const sel=(m,v,ax)=>m==='all'||(m==='pl'?!/^h\d/.test(v)&&v!=='sign':m==='cu'?/^h\d/.test(v):m===v||(ax&&/^h\d/.test(v)&&m==='h'+(+v.slice(1)+6)));
+  fs=fs.filter(f=>{ const ing=f.t===3||f.t===5; if(ing?!ingOK:!aspOK) return false; if(!ing&&!(aspSet.includes(f.a)||(f.t===6&&aspSet.includes(180-f.a)))) return false; return sel(pm,promOf(f),f.t===6)&&sel(am,accOf(f),f.t===6); });
+  fs=fs.filter(f=>f.x+1>=x0&&f.x-1<=x1).sort((a,b)=>a.x-b.x);
+  const nm=(v,ax)=>v==='sign'?'':/^h\d/.test(v)?drCuspN(+v.slice(1))+(ax?'/'+drCuspN(+v.slice(1)+6):''):drNameN(v);
+  const toneC={h:'ok',t:'warn',k:'',m:'gold',n:''}, toneN={h:'хармоничен',t:'напрегнат',k:'творчески',m:'кармичен',n:'неутрален'};
+  const now=Date.now(), dt=x=>drDate(n,Math.max(0,x),kind), age=d=>((d-n.date)/864e5/YEAR);
+  const MAX=600, rows=fs.slice(0,MAX).map((f,i)=>{ const ing=f.t===3||f.t===5, e=dt(f.x), b=f.x-1>0?dt(f.x-1):null, z=dt(f.x+1), cur=(b?+b:+n.date)<=now&&now<=+z;
+    const tn=ing||f.t===6?'':drTone(f), asp=ing?(f.t===3&&f.conv?'обратна ингресия в':'ингресия в'):f.t===6&&f.a!==90&&DR_ASP[180-f.a]?DR_ASP[f.a]+' / '+DR_ASP[180-f.a]:DR_ASP[f.a];
+    const acc=ing?SIGNS[f.s]:nm(accOf(f),f.t===6), txt=f.t===6?`Дирекционната ос ${drCuspN(f.h)}/${drCuspN(f.h+6)} прави аспект към наталната ос ${drCuspN(f.g)}/${drCuspN(f.g+6)}: свързват се домовете ${f.h} и ${f.h+6} с ${f.g} и ${f.g+6} (${DR_H[f.h-1]}; ${DR_H[f.g-1]}). Аспектите между върховете са второстепенни спрямо аспектите към планетите.`:drText(n,f,store.get('sex_'+p.id,''));
+    return `<tr data-i="${i}" class="dprow${cur?' dpnow':''}"><td class="l"><b>д. ${nm(promOf(f),f.t===6)}</b></td><td class="l">${asp}${tn?` <span class="chip ${toneC[tn]}">${toneN[tn]}</span>`:''}</td><td class="l"><b>${ing||/^h/.test(accOf(f))?'':'н. '}${acc}</b></td><td>${b?fmtD(b):'раждане'}<div class="ecsub">−1°</div></td><td><b>${fmtD(e)}</b><div class="ecsub">${age(e).toFixed(1).replace('.',',')} г.</div></td><td>${fmtD(z)}<div class="ecsub">+1°</div></td><td class="l">${cur?'<b>действа сега</b>':''}</td></tr><tr class="ecdet" hidden><td colspan="7">${txt}</td></tr>`; });
+  $('dpTable').innerHTML=fs.length?`<thead><tr><th>Промисор</th><th>Аспект</th><th>Акцептор</th><th>Начало</th><th>Точно</th><th>Край</th><th></th></tr></thead><tbody>${rows.join('')}</tbody>`:'<tbody><tr><td>Няма преминавания за избраните условия в този период.</td></tr></tbody>';
+  $('dpStatus').textContent=`${fs.length} преминавания · дъга ${x0.toFixed(1).replace('.',',')}°–${x1.toFixed(1).replace('.',',')}°${fs.length>MAX?` · показани първите ${MAX}, стеснете избора`:''}${noT?' · без час на раждане: върховете са изключени':''}`;
+}
 function drSexUI(p){ return store.get('sex_'+p.id,''); }
 function runDir(){
   const p=active(), n=natalOf(p), E=escapeHtml, noT=!!store.get('notime_'+p.id,false);
@@ -11585,6 +11644,7 @@ Object.assign(HEROES,{
   syn:{h1:'#1d0f18',h2:'#6a2a4a',hc:'#ffb3c9',k:'Синастрия · две карти една до друга',t:'Синастрия',m:'Какво се случва, когато планетите на двама души се срещнат.',s:'<b>Синастрията</b> сравнява две натални карти; <b>композитът</b> и <b>картата на Дейвисън</b> описват самата връзка като трети „организъм“.',art:c=>`${HERO_RING(c)}<circle cx="80" cy="100" r="36" fill="none" stroke="${c}" stroke-width="5"/><circle cx="120" cy="100" r="36" fill="none" stroke="${c}" stroke-width="5"/>${HG('♀',80,100,22,c)}${HG('♂',120,100,22,c)}`},
   hor:{h1:'#10121f',h2:'#33395f',hc:'#d1d7ff',k:'Хорар · отговорът е в мига на въпроса',t:'Хорарната астрология',m:'Картата за момента, в който въпросът е зададен искрено.',s:'<b>Хорарът</b> има строги правила: значители, приложение и разделяне на аспектите, забрана, събиране на светлина, Луна без курс.',art:c=>`${HERO_RING(c)}${HG('?',100,98,90,c)}`},
   rect:{h1:'#14100a',h2:'#4f3a1e',hc:'#f0cd8e',k:'Ректификация · уточняване на часа',t:'Ректификация',m:'Когато часът на раждане е неточен, събитията от живота помагат да се намери.',s:'<b>Ректификацията</b> проверява кои Асцендент и MC обясняват най-добре известните събития чрез дирекции, прогресии и транзити.',art:c=>`${HERO_RING(c)}<circle cx="100" cy="100" r="48" fill="none" stroke="${c}" stroke-width="5"/><path d="M100 100V66M100 100l24 14" stroke="${c}" stroke-width="5" stroke-linecap="round"/>${[...Array(12)].map((_,i)=>{ const a=i*Math.PI/6; return `<circle cx="${100+40*Math.cos(a)}" cy="${100+40*Math.sin(a)}" r="2.5" fill="${c}"/>`; }).join('')}`},
+  dirp:{h1:'#0c1a16',h2:'#1f5a4a',hc:'#b8ecd6',k:'Дирекции · промисор, аспект, акцептор',t:'Дирекционните преминавания',m:'Кога придвижената натална точка докосва неподвижна точка от натала.',s:'<b>Годината преди</b> аспектът се приближава (1° до точността), <b>годината на точния аспект</b> е кулминацията, <b>годината след</b> е отзвукът. При символичните дирекции 1° = 1 година.',art:c=>`${HERO_RING(c)}<circle cx="100" cy="120" r="7" fill="${c}"/><path d="M40 120h120" stroke="${c}" stroke-opacity=".35"/><circle cx="60" cy="120" r="4" fill="none" stroke="${c}" stroke-width="2"/><circle cx="140" cy="120" r="4" fill="none" stroke="${c}" stroke-width="2"/><path d="M60 100q40-34 80 0" fill="none" stroke="${c}" stroke-width="3"/>`},
   dir:{h1:'#0c1a16',h2:'#2c4f45',hc:'#a8e0c8',k:'Дирекции · 1° = 1 година · 5′ = 1 месец',t:'Дирекциите',m:'Цялата карта се завърта с една и съща дъга: върховете на домовете показват събитията, планетите показват характера им.',s:'<b>Символичните дирекции</b> движат всяка точка с 1° годишно, а 5′ дъга отговарят на 1 месец (60′ : 12). Пълният кръг е 360 години, затова всяка дирекция в живота е уникална. <b>Аспектът действа 2 години:</b> от 1° преди до 1° след точността. <b>Първичните дирекции</b> идват от денонощното въртене на небето.',art:c=>`${HERO_RING(c)}<circle cx="100" cy="100" r="46" fill="none" stroke="${c}" stroke-width="3" stroke-dasharray="4 5"/><path d="M100 100 L100 48" stroke="${c}" stroke-width="4" stroke-linecap="round"/><path d="M100 100 L138 72" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-opacity=".6"/><path d="M128 60 A46 46 0 0 1 144 86" fill="none" stroke="${c}" stroke-width="3"/><path d="M144 86 l-8 -3 m8 3 l2 -8" stroke="${c}" stroke-width="3" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="${c}"/>`},
   gc:{h1:'#160f08',h2:'#5a3a16',hc:'#f2c46a',k:'Големи цикли · от съвпад до съвпад',t:'Големите цикли',m:'Съвпадът посява, квадратът изпитва, опозицията показва плода, падащият квадрат прибира опита.',s:'<b>Символ ☌:</b> съвпадът, две планети на един градус. Тогава започва общият им цикъл. <b>Символ ♅:</b> Уран, планетата на свободата: в глифа му е скрито Слънцето, а задачата му е да ни освободи от привързаностите.',art:c=>`${HERO_RING(c)}<circle cx="84" cy="100" r="34" fill="none" stroke="${c}" stroke-width="6"/><circle cx="116" cy="100" r="34" fill="none" stroke="${c}" stroke-width="6" stroke-opacity=".6"/><circle cx="100" cy="100" r="7" fill="${c}"/>${HG('♅',100,160,26,c,.85)}`},
   cyc:{h1:'#0e1424',h2:'#2c3f6a',hc:'#b7d0ff',k:'Цикли и възрасти · часовникът на живота',t:'Цикли и възрасти',m:'Възврат на Сатурн, опозиция на Уран, възврат на Хирон: общите прагове на живота.',s:'<b>Планетарните цикли</b> са общи за всички хора на една възраст: около 29 г. възврат на Сатурн, около 42 г. опозиция на Уран, около 50 г. възврат на Хирон.',art:c=>`${HERO_RING(c)}${[24,40,56,72].map((r,i)=>`<circle cx="100" cy="100" r="${r}" fill="none" stroke="${c}" stroke-opacity="${.8-i*.15}" stroke-width="2"/><circle cx="${100+r*Math.cos(i*1.3)}" cy="${100+r*Math.sin(i*1.3)}" r="5" fill="${c}"/>`).join('')}`},
