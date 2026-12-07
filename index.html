@@ -282,7 +282,7 @@ th{background:var(--panel)}
 table.trrt td,table.trrt th{text-align:center;font-family:var(--f-body);font-size:13px;white-space:normal;vertical-align:middle}table.trrt td.l,table.trrt th.l{white-space:nowrap;text-align:left}table.trrt .sym{font-family:var(--f-sym);font-size:17px;color:var(--gold)}.trtoday{min-width:7.5em}
 .trrh>summary{cursor:pointer;list-style:none}.trrh>summary::-webkit-details-marker{display:none}
 .drscroll{max-height:620px;overflow-y:auto;padding-right:6px}
-.dptab tr.dprow{cursor:pointer}.dptab tr.dprow:hover td{background:color-mix(in srgb,var(--gold) 10%,transparent)}.dptab tr.dpnow td{background:color-mix(in srgb,#2e7d4f 12%,transparent)}.dptab td{font-size:13px;vertical-align:top}.dptab tr.ecdet td{font-size:13px;line-height:1.5}
+.dpym th,.dpym td{text-align:center;font-size:12.5px;padding:5px 6px;min-width:3.6em}.dpym td.c{cursor:pointer;border-radius:6px}.dpym td.c:hover{background:color-mix(in srgb,var(--gold) 16%,transparent)}.dpym td.x{color:var(--muted,#999)}.dpym td.on{background:color-mix(in srgb,#2e7d4f 16%,transparent);font-weight:700}.dpym td.soon,.dptab tr.dpsoon td{background:color-mix(in srgb,var(--gold) 20%,transparent)}.dpym th.r{text-align:left}.dptab tr.dprow{cursor:pointer}.dptab tr.dprow:hover td{background:color-mix(in srgb,var(--gold) 10%,transparent)}.dptab tr.dpnow td{background:color-mix(in srgb,#2e7d4f 12%,transparent)}.dptab td{font-size:13px;vertical-align:top}.dptab tr.ecdet td{font-size:13px;line-height:1.5}
 .drh{margin:14px 0 6px;font-size:14px;letter-spacing:.02em;color:var(--muted)}
 .drul li{margin-bottom:10px;line-height:1.5}
 table.drpair{font-size:12px}td.drpc{cursor:pointer;line-height:1.25}td.drpc:hover{background:color-mix(in srgb,var(--gold) 12%,transparent)}.drpy{display:block;font-size:10.5px}.drpp{color:var(--muted);margin-right:4px}.drpn{color:#2e7d4f;font-weight:600}.drpnow{outline:1px solid #2e7d4f;border-radius:4px;padding:0 2px}table.drpair td,table.drpair th{padding:3px 6px;white-space:nowrap}
@@ -1058,6 +1058,14 @@ body.rpprint{padding:16px;max-width:900px;margin:0 auto}
       <p class="note">Натиснете ред, за да видите тълкуването по метода на Левин. Зеленият ред е аспект, който действа в момента.</p>
     </div>
     <div class="panel" style="margin-top:18px"><div class="scroll"><table id="dpTable" class="ectab dptab"></table></div></div>
+    <div class="panel" style="margin-top:18px">
+      <h2>Годишните дати на двойките планети (Левин)</h2>
+      <p class="int-hint">При символичните дирекции с мярка 1° на година всички точни аспекти на един промисор към един и същ акцептор падат на един и същ ден от годината – менят се само годините. Затова всяка двойка планети в картата има своя дата. Ако разменим промисора и акцептора, датата е друга: за 10 планети това са 10 × 9 = 90 дати. Когато за двойката тече дирекционен аспект, точността му е на тази дата.</p>
+      <p class="note">Ред = дирекционен промисор, колона = натален акцептор. Натиснете клетка или ред от календара, за да видите кои аспекти образува двойката през живота. Зелено: двойката има действащ мажорен аспект сега. Златно: датата е в следващите 30 дни. Изчислението е винаги с мярка 1° = 1 година, независимо от избраната по-горе мярка. Заради високосните години датата може да се измести с ден.</p>
+      <div class="scroll"><table id="dpYM" class="ectab dpym"></table></div>
+      <h3 style="margin-top:18px">Календар на 90-те дати</h3>
+      <div class="scroll"><table id="dpYL" class="ectab dptab"></table></div>
+    </div>
   </section>
 
   <section id="tab-rp" role="tabpanel" hidden>
@@ -10681,7 +10689,38 @@ function runDirP(){
     const acc=ing?SIGNS[f.s]:nm(accOf(f),f.t===6), txt=f.t===6?`Дирекционната ос ${drCuspN(f.h)}/${drCuspN(f.h+6)} прави аспект към наталната ос ${drCuspN(f.g)}/${drCuspN(f.g+6)}: свързват се домовете ${f.h} и ${f.h+6} с ${f.g} и ${f.g+6} (${DR_H[f.h-1]}; ${DR_H[f.g-1]}). Аспектите между върховете са второстепенни спрямо аспектите към планетите.`:drText(n,f,store.get('sex_'+p.id,''));
     return `<tr data-i="${i}" class="dprow${cur?' dpnow':''}"><td class="l"><b>д. ${nm(promOf(f),f.t===6)}</b></td><td class="l">${asp}${tn?` <span class="chip ${toneC[tn]}">${toneN[tn]}</span>`:''}</td><td class="l"><b>${ing||/^h/.test(accOf(f))?'':'н. '}${acc}</b></td><td>${b?fmtD(b):'раждане'}<div class="ecsub">−1°</div></td><td><b>${fmtD(e)}</b><div class="ecsub">${age(e).toFixed(1).replace('.',',')} г.</div></td><td>${fmtD(z)}<div class="ecsub">+1°</div></td><td class="l">${cur?'<b>действа сега</b>':''}</td></tr><tr class="ecdet" hidden><td colspan="7">${txt}</td></tr>`; });
   $('dpTable').innerHTML=fs.length?`<thead><tr><th>Промисор</th><th>Аспект</th><th>Акцептор</th><th>Начало</th><th>Точно</th><th>Край</th><th></th></tr></thead><tbody>${rows.join('')}</tbody>`:'<tbody><tr><td>Няма преминавания за избраните условия в този период.</td></tr></tbody>';
+  runDirPYear(n,p);
   $('dpStatus').textContent=`${fs.length} преминавания · дъга ${x0.toFixed(1).replace('.',',')}°–${x1.toFixed(1).replace('.',',')}°${fs.length>MAX?` · показани първите ${MAX}, стеснете избора`:''}${noT?' · без час на раждане: върховете са изключени':''}`;
+}
+const DP_SH={Sun:'Слн',Moon:'Лун',Mercury:'Мер',Venus:'Вен',Mars:'Мар',Jupiter:'Юп',Saturn:'Сат',Uranus:'Ур',Neptune:'Неп',Pluto:'Плу'};
+function dpYearPairs(n){
+  const P=k=>n.pts.find(x=>x.k===k), L=P10.filter(k=>P(k)), now=Date.now(), DAY=864e5, out=[];
+  const at=x=>new Date(n.date.getTime()+x*YEAR*DAY);
+  L.forEach(a=>L.forEach(b=>{ if(a===b) return;
+    const d=norm(P(b).lon-P(a).lon), fr=d-Math.floor(d);
+    // точни мажорни аспекти през живота (до 100 г.)
+    const ev=[]; DR_MAJ.forEach(asp=>{ [asp,-asp].forEach((sg,i)=>{ if(i===1&&(asp===0||asp===180)) return; for(let x=norm(d-sg);x<=100;x+=360) if(x>0.02) ev.push({x,asp}); }); });
+    ev.sort((u,v)=>u.x-v.x);
+    const orb=a==='Sun'||b==='Sun'?2:a==='Moon'||b==='Moon'?1.5:1;
+    const cur=ev.find(e=>+at(e.x-orb)<=now&&now<=+at(e.x+orb));
+    // следващата дата от годината
+    let k=Math.floor((now-n.date)/DAY/YEAR-fr)-1, nx; do{ nx=at(k+fr); k++; }while(+nx<now-DAY);
+    out.push({a,b,fr,ev,cur,orb,next:nx,soon:(nx-now)/DAY<=30});
+  }));
+  return out;
+}
+function runDirPYear(n, p){
+  const R=dpYearPairs(n), L=P10.filter(k=>n.pts.find(x=>x.k===k)), dm=d=>fmtD(d).slice(0,5), age=x=>x.toFixed(1).replace('.',',');
+  const F=(a,b)=>R.find(r=>r.a===a&&r.b===b);
+  $('dpYM').innerHTML=`<thead><tr><th class="r">д. ↓ · н. →</th>${L.map(k=>`<th title="${drNameN(k)}">${DP_SH[k]}</th>`).join('')}</tr></thead><tbody>${L.map(a=>`<tr><th class="r" title="${drNameN(a)}">${DP_SH[a]}</th>${L.map(b=>{ if(a===b) return '<td class="x">–</td>'; const r=F(a,b); return `<td class="c${r.cur?' on':r.soon?' soon':''}" data-pr="${a}|${b}" title="д. ${drNameN(a)} → н. ${drNameN(b)}">${dm(r.next)}</td>`; }).join('')}</tr>`).join('')}</tbody>`;
+  const S=R.slice().sort((u,v)=>{ const m=d=>d.getMonth()*40+d.getDate(); return m(u.next)-m(v.next); });
+  $('dpYL').innerHTML=`<thead><tr><th>Дата</th><th>Промисор → акцептор</th><th>Сега</th><th>Следващ точен мажорен аспект</th></tr></thead><tbody>${S.map(r=>{
+    const up=r.ev.find(e=>e!==r.cur&&+new Date(n.date.getTime()+e.x*YEAR*864e5)>Date.now()), dt=x=>fmtD(new Date(n.date.getTime()+x*YEAR*864e5));
+    const life=r.ev.map(e=>`<span class="chip${r.cur===e?' ok':''}">${DR_ASP[e.asp]} · ${dt(e.x).slice(6)} (${age(e.x)} г.)</span>`).join(' ');
+    return `<tr class="dprow${r.cur?' dpnow':r.soon?' dpsoon':''}" data-pr="${r.a}|${r.b}"><td><b>${dm(r.next)}</b></td><td class="l">д. ${drNameN(r.a)} → н. ${drNameN(r.b)}</td><td class="l">${r.cur?`<b>${DR_ASP[r.cur.asp]}</b>, точен ${dt(r.cur.x)}`:''}</td><td class="l">${up?`${DR_ASP[up.asp]} – ${dt(up.x)} (${age(up.x)} г.)`:'няма до 100 г.'}</td></tr><tr class="ecdet" hidden><td colspan="4">Всяка година около ${dm(r.next)} е чувствителна за връзката ${drNameN(r.a)} – ${drNameN(r.b)}. Точните мажорни аспекти на д. ${drNameN(r.a)} към н. ${drNameN(r.b)} през живота (орбис ${String(r.orb).replace('.',',')}° = ${String(r.orb).replace('.',',')} г. преди и след датата):<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px">${life||'няма мажорни аспекти до 100 г.'}</div></td></tr>`; }).join('')}</tbody>`;
+  if(!$('dpYL').dataset.w){ $('dpYL').dataset.w=1;
+    $('dpYL').addEventListener('click',e=>{ const tr=e.target.closest('tr.dprow'); if(!tr) return; const d=tr.nextElementSibling; if(d&&d.classList.contains('ecdet')) d.hidden=!d.hidden; });
+    $('dpYM').addEventListener('click',e=>{ const td=e.target.closest('td[data-pr]'); if(!td) return; const tr=$('dpYL').querySelector(`tr.dprow[data-pr="${td.dataset.pr}"]`); if(!tr) return; tr.nextElementSibling.hidden=false; tr.scrollIntoView({behavior:'smooth',block:'center'}); }); }
 }
 function drSexUI(p){ return store.get('sex_'+p.id,''); }
 function runDir(){
