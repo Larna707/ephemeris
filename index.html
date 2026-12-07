@@ -1048,7 +1048,9 @@ body.rpprint{padding:16px;max-width:900px;margin:0 auto}
         <label class="field"><span>Аспект</span><select id="dpAsp"></select></label>
         <label class="field"><span>Акцептор (натален)</span><select id="dpAcc"></select></label>
         <label class="field"><span>Мярка</span><select id="dpKind"></select></label>
+        <label class="field"><span>Тема (по курса)</span><select id="dpTheme"></select></label>
       </div>
+      <div id="dpThNote"></div>
       <div class="controls">
         <label class="field"><span>От година</span><input type="number" id="dpFrom" min="1900" max="2100" style="width:6.5em"></label>
         <label class="field"><span>До година</span><input type="number" id="dpTo" min="1900" max="2100" style="width:6.5em"></label>
@@ -1061,7 +1063,7 @@ body.rpprint{padding:16px;max-width:900px;margin:0 auto}
     <div class="panel" style="margin-top:18px">
       <h2>Годишните дати на двойките планети (Левин)</h2>
       <p class="int-hint">При символичните дирекции с мярка 1° на година всички точни аспекти на един промисор към един и същ акцептор падат на един и същ ден от годината – менят се само годините. Затова всяка двойка планети в картата има своя дата. Ако разменим промисора и акцептора, датата е друга: за 10 планети това са 10 × 9 = 90 дати. Датата не се активира всяка година: дирекционната планета минава 1° на година и прави точен аспект към дадена натална планета само няколко пъти през живота. Датата казва само в кой ден от годината ще падне точността, когато такъв аспект има.</p>
-      <p class="note">Ред = дирекционен промисор, колона = натален акцептор. Натиснете клетка или ред от календара, за да видите кои аспекти образува двойката през живота. Зелено: двойката има действащ мажорен аспект сега. Златно: аспект на двойката влиза в орбис през следващите 12 месеца. Изчислението е винаги с мярка 1° = 1 година, независимо от избраната по-горе мярка. Заради високосните години датата може да се измести с ден.</p>
+      <p class="note">Ред = дирекционен промисор, колона = натален акцептор. Натиснете клетка или ред от календара, за да видите кои аспекти образува двойката през живота. Зелено: двойката има действащ мажорен аспект сега. Орбисът следва избора в раздел „Дирекции“: по курса 1° за всички, по Левин 2° за Слънцето и 1,5° за Луната. Златно: аспект на двойката влиза в орбис през следващите 12 месеца. Изчислението е винаги с мярка 1° = 1 година, независимо от избраната по-горе мярка. Заради високосните години датата може да се измести с ден.</p>
       <div class="scroll"><table id="dpYM" class="ectab dpym"></table></div>
       <h3 style="margin-top:18px">Календар на 90-те дати</h3>
       <div class="scroll"><table id="dpYL" class="ectab dptab"></table></div>
@@ -10656,6 +10658,57 @@ function drThemeYears(n, thk, y0, y1, o){
   }
   return res;
 }
+// теми по курса (Ниво 2, символични дирекции): връзки между сигнификаторите на домовете (К и У, натални и дирекционни)
+const DPC={
+ money:{t:'Пари, първи доходи',p:[[1,2],[2,10],[2,6]],sig:['Venus','Jupiter'],d:'Свързват се 1 и 2 дом (собствени доходи, независимост); 2 и 10 дом – пари от работата; 2 и 6 дом – разходи за здраве.'},
+ credit:{t:'Кредит, чужди пари',p:[[1,8],[2,8]],sig:['Pluto'],d:'1 дом с 8 дом (чужди пари, кредит) и оста на парите 2–8. Кредитът не е непременно лошо събитие.'},
+ edu:{t:'Образование',p:[[1,3],[1,9],[3,9],[9,10]],d:'3 дом – училище и курсове, 9 дом – висше образование; 9 с 10 дом – образованието се превръща в работа.'},
+ sib:{t:'Братя и сестри',p:[[1,3],[3,4]],sig:['Mercury'],one:[{pl:['Mercury','Moon'],h:[3]}],d:'1 и 3 дом; 3 с 4 дом – раждане на брат или сестра. Меркурий е сигнификатор. Събития на по-големи братя и сестри не се виждат в нашата карта.'},
+ prop:{t:'Имот: покупка или продажба',p:[[1,4],[2,4],[4,8]],d:'1 и 4 дом; 2 с 4 дом – собствени пари за имота; 4 с 8 дом – кредит. Връзките често са кръстосани: натален IC с дирекционния У1 и обратно.'},
+ move:{t:'Преместване',p:[[1,4],[3,4],[1,3]],sig:['Moon'],ing:[4],one:[{pl:['Moon'],h:[4]}],d:'1 и 4 дом, 3 и 4 дом; Луната към IC или към У4; ингресия на IC. Ингресиите на IC и MC често вървят заедно: ново жилище и нова работа.'},
+ par:{t:'Родителите',p:[[4,8],[10,8]],sig:['Saturn','Uranus','Pluto'],one:[{pl:['Saturn','Uranus','Pluto'],h:[4,10]}],tone:'t',d:'4 и 10 дом (родителите) с 8 дом при напрегнат аспект, или тежка планета към К4/К10. Показва трудно преживяване около родителите: време за грижа и внимание към тях.'},
+ child:{t:'Деца',p:[[1,5],[1,4],[5,8],[4,5],[1,8]],sig:['Moon','Pluto','Jupiter','Sun','Venus'],one:[{pl:['Jupiter','Sun','Venus'],h:[5],harm:1},{pl:['Moon','Pluto'],h:[5]}],d:'Най-важна е връзката 1–5 (К5 и У5, натални и дирекционни); също 1–4 (разширение на семейството), 4–5, 5–8 и 1–8 (самото раждане). Луната и Плутон са сигнификатори; хармоничен Юпитер, Слънце или Венера към К5 също показва дете. Аспектът не задължава: трябва желание и подходящ период.'},
+ child2:{t:'Второ дете',p:[[1,7],[5,7],[4,7]],d:'Второто дете е 7 дом (третият дом от 5 дом): връзки 1–7, 5–7, 4–7.'},
+ adopt:{t:'Осиновяване',p:[[1,5],[1,11],[5,11]],d:'Работи основно 5 дом; може да участва 11 дом (мечтата): 1–5, 1–11, 5–11.'},
+ marr:{t:'Брак, партньорство',p:[[1,7],[7,10],[4,7]],sig:['Sun','Venus','Mars'],ing:[7],one:[{pl:['Venus'],h:[1,7],harm:1}],d:'Връзка 1–7 (планета, която свързва двата дома); 7–10 – нов социален статус; 4–7 – общо семейство; ингресия на Десцендента. Излиза етапът, който е най-важен за човека: запознанство, съжителство или брак.'},
+ marr2:{t:'Втори брак',p:[[1,9],[4,9],[7,9]],d:'Вторият брак е 9 дом (третият от 7 дом): 1–9, 4–9, 7–9.'},
+ div:{t:'Раздяла',p:[[1,7]],sig:['Uranus'],one:[{pl:['Uranus'],h:[7]}],tone:'t',d:'Напрегнат аспект едновременно към 1 и 7 дом (оста), напрегнат Уран към К7 или У7. В детска възраст същата връзка 1–7 се отнася до бабите и дядовците, не до партньорство.'},
+ grand:{t:'Баби и дядовци',p:[[1,7],[7,8],[1,8]],sig:['Mars','Saturn','Uranus','Pluto'],tone:'t',d:'Бабите и дядовците са 1 и 7 дом (4 и 10 дом от 4 и 10 дом). Напрегнат аспект към оста 1–7, особено с У8.'},
+ loss:{t:'Загуба, тежко преживяване',p:[[1,8]],sig:['Pluto','Uranus','Saturn','Node','SNode'],one:[{pl:['Pluto','Node','SNode'],h:[8]}],d:'1 и 8 дом, Плутон, възлите, Уран, Сатурн. Кой близък е засегнат, се вижда по неговия дом: родители – 4 и 10, брат или сестра – 3, партньор – 7, баби и дядовци – 1 и 7. Само наличието на аспект не означава събитие.'},
+ hlth:{t:'Здраве: периоди за повече грижа',p:[[1,6],[1,8],[1,12],[6,8],[6,12],[8,12]],sig:['Mars','Pluto'],one:[{pl:['Mars','Pluto'],h:[1,6,8,12]}],d:'1, 6, 8 и 12 дом и връзките между тях; Марс и Плутон. Хармоничният аспект показва, че въпросът се решава по-лесно. Това е сигнал за профилактика, не диагноза.'},
+ abroad:{t:'Чужбина, емиграция',p:[[1,9],[1,12],[9,12],[4,9],[4,12]],d:'1–9, 1–12, 9–12; смяна на местоживеенето с чужбина – 4–9; окончателно заселване – 4–12. Самолетите са 9 дом, корабите – 12 дом.'},
+ gch:{t:'Внуци',p:[[1,9],[5,9],[4,9]],d:'Внуците са 9 дом (петият от 5 дом): 1–9, 5–9; разширение на семейството – 4–9.'},
+ road:{t:'Пътувания и пътна безопасност',p:[[1,3],[1,8],[3,8]],sig:['Mars','Pluto'],tone:'t',d:'1, 3 и 8 дом с Марс или Плутон при напрегнат аспект: период за повече внимание на пътя.'},
+ job:{t:'Работа, кариера',p:[[1,10],[1,6],[6,10]],sig:['Saturn'],ing:[10],d:'1–10; при работа не по призвание – 1–6; нова работа и промени – 6–10; MC, който стига до планета; ингресия на MC.'}
+};
+function dpRuled(n,k){ const cs=[1,2,3,4,5,6,7,8,9,10,11,12].map(h=>sgn(n.hs.cusp[h])), S=new Set();
+  cs.forEach((sg,i)=>{ if(RUL_MOD[sg]===k) S.add(i+1); });
+  for(let sg=0;sg<12;sg++) if(!cs.includes(sg)&&RUL_MOD[sg]===k) S.add(AC.houseOf(sg*30+15,n.hs.cusp));
+  return [...S]; }
+function dpOpp(h){ return (h+5)%12+1; }
+// страни на фактора: къщи с етикет
+function dpSides(n,f){ const cu=(h,w)=>[{h,l:w+'К'+h},{h:dpOpp(h),l:w+'К'+h+' (по оста)',ax:1}], ru=(k,w)=>(k==='Node'||k==='SNode')?[]:dpRuled(n,k).map(h=>({h,l:w+'У'+h+' ('+drNameN(k)+')'}));
+  if(f.t===1) return [ru(f.pk,'д. '),cu(f.h,'н. ')]; if(f.t===2) return [cu(f.h,'д. '),ru(f.qk,'н. ')]; if(f.t===4) return [ru(f.pk,'д. '),ru(f.qk,'н. ')];
+  if(f.t===6) return [cu(f.h,'д. ').concat(cu(f.h+6,'д. ')).filter(x=>!x.ax).concat([]),cu(f.g,'н. ').concat(cu(f.g+6,'н. ')).filter(x=>!x.ax)];
+  return [[],[]]; }
+const DP_TENSE=[45,90,135,180];
+function dpTheme(n,f,th){
+  const tense=f.a!=null&&(DP_TENSE.includes(f.a)||(f.a===0&&[f.pk,f.qk].some(k=>['Mars','Saturn','Uranus','Pluto'].includes(k))));
+  if(th.tone==='t'&&f.a!=null&&!tense) return null;
+  const out=[];
+  if(f.t===3||f.t===5){ if(f.t===3&&th.ing&&th.ing.includes(f.h)) out.push({l:'ингресия на '+drCuspN(f.h),w:3});
+    if(f.t===5){ const H=new Set(th.p.flat()), r=dpRuled(n,f.pk).filter(h=>H.has(h)&&h!==1); if(r.length) out.push({l:'ингресия на У'+r.join(', У'),w:1}); }
+    return out.length?out:null; }
+  const [A,B]=dpSides(n,f);
+  th.p.forEach(([a,b])=>{ [[a,b],[b,a]].forEach(([x,y])=>{ const sa=A.find(z=>z.h===x), sb=B.find(z=>z.h===y); if(sa&&sb&&!(a===b)) out.push({l:`${a}–${b}: ${sa.l} / ${sb.l}`,w:(sa.ax||sb.ax)?1:2,ax:!!(sa.ax||sb.ax)}); }); });
+  (th.one||[]).forEach(o=>{ const harm=[0,60,120].includes(f.a); if(o.harm&&!harm) return;
+    if(f.t===1&&o.pl.includes(f.pk)&&o.h.includes(f.h)) out.push({l:`д. ${drNameN(f.pk)} към н. ${drCuspN(f.h)}`,w:2});
+    if(f.t===2&&o.pl.includes(f.qk)&&o.h.includes(f.h)) out.push({l:`д. ${drCuspN(f.h)} към н. ${drNameN(f.qk)}`,w:2}); });
+  if(!out.length) return null;
+  const seen=new Set(); return out.filter(x=>!seen.has(x.l)&&seen.add(x.l)).sort((u,v)=>v.w-u.w);
+}
+function dpNodeLbl(f,base){ const k=f.t===1||f.t===4?f.pk:f.t===2?f.qk:null, q=f.t===4?f.qk:null, nd=[k,q].find(x=>x==='Node'||x==='SNode'); if(!nd) return base;
+  const pair={0:'опозиция',60:'тригон',90:'квадрат',120:'секстил',180:'съвпад'}[f.a]; return pair?`${base} <span class="ecsub">(${nd==='Node'?'Южният':'Северният'} възел: ${pair})</span>`:base; }
 function runDirP(){
   const p=active(), n=natalOf(p), noT=!!store.get('notime_'+p.id,false), PT=drPts(n).map(x=>x.k), yNow=new Date().getFullYear();
   if(!$('dpProm').options.length){
@@ -10664,8 +10717,9 @@ function runDirP(){
     fillSelect($('dpAcc'),[['all','Всички'],['pl','Всички планети и възли'],['cu','Всички върхове на домове'],['sign','Граница на знак (ингресия)'],...ptO,...cuO],store.get('dpAcc','all'));
     fillSelect($('dpAsp'),[['maj','Мажорни аспекти и ингресии'],['all','Всички аспекти и ингресии'],['ing','Само ингресии'],...DR_ALL.map(a=>[String(a),DR_ASP[a]+(a&&!/°/.test(DR_ASP[a])?` (${a}°)`:'')])],store.get('dpAsp','maj'));
     fillSelect($('dpKind'),DR_KINDS,store.get('drKind','one'));
+    fillSelect($('dpTheme'),[['','Без тема'],...Object.entries(DPC).map(([k,v])=>[k,v.t])],store.get('dpTheme',''));
     $('dpFrom').value=store.get('dpFrom',yNow-2); $('dpTo').value=store.get('dpTo',yNow+8);
-    ['dpProm','dpAcc','dpAsp','dpKind'].forEach(id=>$(id).addEventListener('change',()=>{ store.set(id,$(id).value); runDirP(); }));
+    ['dpProm','dpAcc','dpAsp','dpKind','dpTheme'].forEach(id=>$(id).addEventListener('change',()=>{ store.set(id,$(id).value); runDirP(); }));
     $('dpRun').addEventListener('click',()=>{ store.set('dpFrom',+$('dpFrom').value); store.set('dpTo',+$('dpTo').value); runDirP(); });
     $('dpTable').addEventListener('click',e=>{ const tr=e.target.closest('tr[data-i]'); if(!tr) return; const d=tr.nextElementSibling; if(d&&d.classList.contains('ecdet')) d.hidden=!d.hidden; });
   }
@@ -10681,14 +10735,19 @@ function runDirP(){
   const sel=(m,v,ax)=>m==='all'||(m==='pl'?!/^h\d/.test(v)&&v!=='sign':m==='cu'?/^h\d/.test(v):m===v||(ax&&/^h\d/.test(v)&&m==='h'+(+v.slice(1)+6)));
   fs=fs.filter(f=>{ const ing=f.t===3||f.t===5; if(ing?!ingOK:!aspOK) return false; if(!ing&&!(aspSet.includes(f.a)||(f.t===6&&aspSet.includes(180-f.a)))) return false; return sel(pm,promOf(f),f.t===6)&&sel(am,accOf(f),f.t===6); });
   fs=fs.filter(f=>f.x+1>=x0&&f.x-1<=x1).sort((a,b)=>a.x-b.x);
+  const thK=$('dpTheme').value, TH=DPC[thK];
+  if(TH){ if(noT) fs=[]; fs.forEach(f=>{ f.lk=dpTheme(n,f,TH); }); fs=fs.filter(f=>f.lk); }
+  { const sg=TH&&TH.sig?` Планети-сигнификатори: ${TH.sig.map(drNameN).join(', ')}.`:'';
+    $('dpThNote').innerHTML=TH?`<div class="note" style="margin-top:8px"><b>${TH.t}:</b> ${TH.d}${sg} Всеки дом участва с наталния и дирекционния си връх (К) и с наталния и дирекционния си управител (У, включително управителя на интерсептиран знак). Посоката няма значение: важното е кои два дома се свързват.${noT?' <b>Без час на раждане темите не могат да се търсят.</b>':''}</div>${(typeof lgNotesHtml==='function'&&typeof lgNotes==='function'&&lgNotes('DRK:th:'+thK).length)?`<details class="lgrow"><summary><span class="lgrt">Бележки от лекцията</span></summary><div class="lgrb">${lgNotesHtml('DRK:th:'+thK,false)}</div></details>`:''}`:''; }
   const nm=(v,ax)=>v==='sign'?'':/^h\d/.test(v)?drCuspN(+v.slice(1))+(ax?'/'+drCuspN(+v.slice(1)+6):''):drNameN(v);
   const toneC={h:'ok',t:'warn',k:'',m:'gold',n:''}, toneN={h:'хармоничен',t:'напрегнат',k:'творчески',m:'кармичен',n:'неутрален'};
   const now=Date.now(), dt=x=>drDate(n,Math.max(0,x),kind), age=d=>((d-n.date)/864e5/YEAR);
   const MAX=600, rows=fs.slice(0,MAX).map((f,i)=>{ const ing=f.t===3||f.t===5, e=dt(f.x), b=f.x-1>0?dt(f.x-1):null, z=dt(f.x+1), cur=(b?+b:+n.date)<=now&&now<=+z;
-    const tn=ing||f.t===6?'':drTone(f), asp=ing?(f.t===3&&f.conv?'обратна ингресия в':'ингресия в'):f.t===6&&f.a!==90&&DR_ASP[180-f.a]?DR_ASP[f.a]+' / '+DR_ASP[180-f.a]:DR_ASP[f.a];
+    const tn=ing||f.t===6?'':drTone(f), asp=ing?(f.t===3&&f.conv?'обратна ингресия в':'ингресия в'):f.t===6&&f.a!==90&&DR_ASP[180-f.a]?DR_ASP[f.a]+' / '+DR_ASP[180-f.a]:dpNodeLbl(f,DR_ASP[f.a]);
+    const lk=f.lk?`<div class="ecsub" style="margin-top:3px">${f.lk.map(x=>`<span class="chip${x.ax?'':' gold'}">${x.l}</span>`).join(' ')}</div>`:'', lkT=f.lk?`<p style="margin:0 0 6px"><b>Връзка по темата „${TH.t}“:</b> ${f.lk.map(x=>x.l).join('; ')}.${f.lk.every(x=>x.ax)?' Връзката е само по оста (срещуположния връх): по-слаба.':''}</p>`:'';
     const acc=ing?SIGNS[f.s]:nm(accOf(f),f.t===6), txt=f.t===6?`Дирекционната ос ${drCuspN(f.h)}/${drCuspN(f.h+6)} прави аспект към наталната ос ${drCuspN(f.g)}/${drCuspN(f.g+6)}: свързват се домовете ${f.h} и ${f.h+6} с ${f.g} и ${f.g+6} (${DR_H[f.h-1]}; ${DR_H[f.g-1]}). Аспектите между върховете са второстепенни спрямо аспектите към планетите.`:drText(n,f,store.get('sex_'+p.id,''));
-    return `<tr data-i="${i}" class="dprow${cur?' dpnow':''}"><td class="l"><b>д. ${nm(promOf(f),f.t===6)}</b></td><td class="l">${asp}${tn?` <span class="chip ${toneC[tn]}">${toneN[tn]}</span>`:''}</td><td class="l"><b>${ing||/^h/.test(accOf(f))?'':'н. '}${acc}</b></td><td>${b?fmtD(b):'раждане'}<div class="ecsub">−1°</div></td><td><b>${fmtD(e)}</b><div class="ecsub">${age(e).toFixed(1).replace('.',',')} г.</div></td><td>${fmtD(z)}<div class="ecsub">+1°</div></td><td class="l">${cur?'<b>действа сега</b>':''}</td></tr><tr class="ecdet" hidden><td colspan="7">${txt}</td></tr>`; });
-  $('dpTable').innerHTML=fs.length?`<thead><tr><th>Промисор</th><th>Аспект</th><th>Акцептор</th><th>Начало</th><th>Точно</th><th>Край</th><th></th></tr></thead><tbody>${rows.join('')}</tbody>`:'<tbody><tr><td>Няма преминавания за избраните условия в този период.</td></tr></tbody>';
+    return `<tr data-i="${i}" class="dprow${cur?' dpnow':''}"><td class="l"><b>д. ${nm(promOf(f),f.t===6)}</b></td><td class="l">${asp}${tn?` <span class="chip ${toneC[tn]}">${toneN[tn]}</span>`:''}</td><td class="l"><b>${ing||/^h/.test(accOf(f))?'':'н. '}${acc}</b>${lk}</td><td>${b?fmtD(b):'раждане'}<div class="ecsub">−1°</div></td><td><b>${fmtD(e)}</b><div class="ecsub">${age(e).toFixed(1).replace('.',',')} г.</div></td><td>${fmtD(z)}<div class="ecsub">+1°</div></td><td class="l">${cur?'<b>действа сега</b>':''}</td></tr><tr class="ecdet" hidden><td colspan="7">${lkT}${txt}</td></tr>`; });
+  $('dpTable').innerHTML=fs.length?`<thead><tr><th>Промисор</th><th>Аспект</th><th>Акцептор</th><th>Начало</th><th>Точно</th><th>Край</th><th></th></tr></thead><tbody>${rows.join('')}</tbody>`:`<tbody><tr><td>Няма преминавания за избраните условия в този период.${TH?' Опитайте с „Всички аспекти и ингресии“ или с по-широк период.':''}</td></tr></tbody>`;
   runDirPYear(n,p);
   $('dpStatus').textContent=`${fs.length} преминавания · дъга ${x0.toFixed(1).replace('.',',')}°–${x1.toFixed(1).replace('.',',')}°${fs.length>MAX?` · показани първите ${MAX}, стеснете избора`:''}${noT?' · без час на раждане: върховете са изключени':''}`;
 }
@@ -10701,7 +10760,7 @@ function dpYearPairs(n){
     // точни мажорни аспекти през живота (до 100 г.)
     const ev=[]; DR_MAJ.forEach(asp=>{ [asp,-asp].forEach((sg,i)=>{ if(i===1&&(asp===0||asp===180)) return; for(let x=norm(d-sg);x<=100;x+=360) if(x>0.02) ev.push({x,asp}); }); });
     ev.sort((u,v)=>u.x-v.x);
-    const orb=a==='Sun'||b==='Sun'?2:a==='Moon'||b==='Moon'?1.5:1;
+    const orb=store.get('drOrbM','course')==='course'?1:a==='Sun'||b==='Sun'?2:a==='Moon'||b==='Moon'?1.5:1;
     const cur=ev.find(e=>+at(e.x-orb)<=now&&now<=+at(e.x+orb));
     // следващата дата от годината
     let k=Math.floor((now-n.date)/DAY/YEAR-fr)-1, nx; do{ nx=at(k+fr); k++; }while(+nx<now-DAY);
@@ -11213,6 +11272,20 @@ function mmPanel(t){
       R('g','Общи правила','',false,'MM4:tr')+R('gs','Обобщение','',false,'MM4:trsum')+
       ['Moon','Mercury','Venus','Sun','Mars'].map(k=>R('p'+k,`${gw('Транзитен',k)} ${shortN(k)}`,lgPlG(k),false,`TRP:${k}`)).join('')+
       pos.map(x=>R('p'+x.k,`${gw('Транзитен',x.k)} ${shortN(x.k)}${x.h?` – сега в твоя ${x.h} дом`:''}`,lgPlG(x.k),!!x.h,`TRP:${x.k}`).replace(' open','')).join('')));
+  }
+  if(t==='dir'&&has('DRK:basics')){
+    C.push(lgCard(++c,'Символичните дирекции по курса','Ниво 2 „Прогностика“, лекции от ноември 2026. Темите по домове се търсят автоматично в таба „Дирекции: преминавания“, поле „Тема (по курса)“.',
+      R('cb','Същност, орбис, точност на часа','',false,'DRK:basics')+R('co','Ред по важност и метод за търсене','',false,'DRK:order')+R('ci','Ингресии','',false,'DRK:ing')+R('cn','Възлите','',false,'DRK:nodes')+R('cc','При консултация','',false,'DRK:consult')+
+      Object.entries(DPC).map(([k,v])=>R('ct'+k,'Тема: '+v.t,'',false,'DRK:th:'+k)).join('')));
+  }
+  if(t==='tr'&&n&&has('TRK:method')){
+    const now=new Date(), cs=n.hs.cusp, pos=['Jupiter','Saturn'].map(k=>{ let l=null; try{ l=AC.lon(k,AC.T(now)); }catch(e){} return {k,l,h:l!=null?AC.houseOf(l,cs):null,r:dpRuled(n,k)}; });
+    const sh=pos[1].h, li=x=>`<li><b>${yrPN(x.k)}</b> сега ${vIn2(SIGNS[sgn(x.l)])}, в твоя <b>${x.h} дом</b>${x.r.length?`; натално управлява ${x.r.join(' и ')} дом – носи темите на ${x.r.length>1?'тези домове':'този дом'} в ${x.h} дом`:''}.</li>`;
+    C.push(lgCard(++c,'Транзитите по курса: Юпитер, Сатурн и отработването','Ниво 2 „Прогностика“, лекция „Транзити 4“. За прогноза за година-две се гледат първо Юпитер и Сатурн: през кой дом минават и кой дом управляват.',
+      (pos.every(x=>x.h)?`<ul class="ntul">${pos.map(li).join('')}</ul>`:'')+
+      R('km','Метод за анализ на транзити','',false,'TRK:method')+R('kj','Юпитер в транзит','',false,'TRK:jup')+R('ks','Сатурн в транзит','',false,'TRK:sat')+
+      [1,2,3,4,5,6,7,8,9,10,11,12].map(h=>R('kh'+h,`Сатурн през ${h} дом: как се отработва`,lgHG(h),h===sh,`TRK:sat:${h}`)).join('')+
+      R('ku','Уран в транзит','',false,'TRK:ur')+R('kn','Нептун в транзит','',false,'TRK:nep')+R('kp','Плутон в транзит','',false,'TRK:plu')+R('kl','Лунни месеци и затъмнения','',false,'TRK:moon')));
   }
   if(t==='tr'&&n&&(has('TRSH:1')||has('TRSA:Sun'))){
     const now=new Date(), to=new Date(now.getTime()+2*365.25*864e5); let sl=null; try{ sl=AC.lon('Saturn',AC.T(now)); }catch(e){}
