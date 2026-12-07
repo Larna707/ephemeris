@@ -1057,11 +1057,11 @@ body.rpprint{padding:16px;max-width:900px;margin:0 auto}
       </div>
       <p class="note">Натиснете ред, за да видите тълкуването по метода на Левин. Зеленият ред е аспект, който действа в момента.</p>
     </div>
-    <div class="panel" style="margin-top:18px"><div class="scroll"><table id="dpTable" class="ectab dptab"></table></div></div>
+    <div class="panel" style="margin-top:18px"><h2>Списък на преминаванията</h2><div class="scroll"><table id="dpTable" class="ectab dptab"></table></div></div>
     <div class="panel" style="margin-top:18px">
       <h2>Годишните дати на двойките планети (Левин)</h2>
-      <p class="int-hint">При символичните дирекции с мярка 1° на година всички точни аспекти на един промисор към един и същ акцептор падат на един и същ ден от годината – менят се само годините. Затова всяка двойка планети в картата има своя дата. Ако разменим промисора и акцептора, датата е друга: за 10 планети това са 10 × 9 = 90 дати. Когато за двойката тече дирекционен аспект, точността му е на тази дата.</p>
-      <p class="note">Ред = дирекционен промисор, колона = натален акцептор. Натиснете клетка или ред от календара, за да видите кои аспекти образува двойката през живота. Зелено: двойката има действащ мажорен аспект сега. Златно: датата е в следващите 30 дни. Изчислението е винаги с мярка 1° = 1 година, независимо от избраната по-горе мярка. Заради високосните години датата може да се измести с ден.</p>
+      <p class="int-hint">При символичните дирекции с мярка 1° на година всички точни аспекти на един промисор към един и същ акцептор падат на един и същ ден от годината – менят се само годините. Затова всяка двойка планети в картата има своя дата. Ако разменим промисора и акцептора, датата е друга: за 10 планети това са 10 × 9 = 90 дати. Датата не се активира всяка година: дирекционната планета минава 1° на година и прави точен аспект към дадена натална планета само няколко пъти през живота. Датата казва само в кой ден от годината ще падне точността, когато такъв аспект има.</p>
+      <p class="note">Ред = дирекционен промисор, колона = натален акцептор. Натиснете клетка или ред от календара, за да видите кои аспекти образува двойката през живота. Зелено: двойката има действащ мажорен аспект сега. Златно: аспект на двойката влиза в орбис през следващите 12 месеца. Изчислението е винаги с мярка 1° = 1 година, независимо от избраната по-горе мярка. Заради високосните години датата може да се измести с ден.</p>
       <div class="scroll"><table id="dpYM" class="ectab dpym"></table></div>
       <h3 style="margin-top:18px">Календар на 90-те дати</h3>
       <div class="scroll"><table id="dpYL" class="ectab dptab"></table></div>
@@ -10705,7 +10705,7 @@ function dpYearPairs(n){
     const cur=ev.find(e=>+at(e.x-orb)<=now&&now<=+at(e.x+orb));
     // следващата дата от годината
     let k=Math.floor((now-n.date)/DAY/YEAR-fr)-1, nx; do{ nx=at(k+fr); k++; }while(+nx<now-DAY);
-    out.push({a,b,fr,ev,cur,orb,next:nx,soon:(nx-now)/DAY<=30});
+    out.push({a,b,fr,ev,cur,orb,next:nx,soon:!cur&&ev.some(e=>{ const st=+at(e.x-orb); return st>now&&st-now<=365*DAY; })});
   }));
   return out;
 }
@@ -10717,7 +10717,7 @@ function runDirPYear(n, p){
   $('dpYL').innerHTML=`<thead><tr><th>Дата</th><th>Промисор → акцептор</th><th>Сега</th><th>Следващ точен мажорен аспект</th></tr></thead><tbody>${S.map(r=>{
     const up=r.ev.find(e=>e!==r.cur&&+new Date(n.date.getTime()+e.x*YEAR*864e5)>Date.now()), dt=x=>fmtD(new Date(n.date.getTime()+x*YEAR*864e5));
     const life=r.ev.map(e=>`<span class="chip${r.cur===e?' ok':''}">${DR_ASP[e.asp]} · ${dt(e.x).slice(6)} (${age(e.x)} г.)</span>`).join(' ');
-    return `<tr class="dprow${r.cur?' dpnow':r.soon?' dpsoon':''}" data-pr="${r.a}|${r.b}"><td><b>${dm(r.next)}</b></td><td class="l">д. ${drNameN(r.a)} → н. ${drNameN(r.b)}</td><td class="l">${r.cur?`<b>${DR_ASP[r.cur.asp]}</b>, точен ${dt(r.cur.x)}`:''}</td><td class="l">${up?`${DR_ASP[up.asp]} – ${dt(up.x)} (${age(up.x)} г.)`:'няма до 100 г.'}</td></tr><tr class="ecdet" hidden><td colspan="4">Всяка година около ${dm(r.next)} е чувствителна за връзката ${drNameN(r.a)} – ${drNameN(r.b)}. Точните мажорни аспекти на д. ${drNameN(r.a)} към н. ${drNameN(r.b)} през живота (орбис ${String(r.orb).replace('.',',')}° = ${String(r.orb).replace('.',',')} г. преди и след датата):<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px">${life||'няма мажорни аспекти до 100 г.'}</div></td></tr>`; }).join('')}</tbody>`;
+    return `<tr class="dprow${r.cur?' dpnow':r.soon?' dpsoon':''}" data-pr="${r.a}|${r.b}"><td><b>${dm(r.next)}</b></td><td class="l">д. ${drNameN(r.a)} → н. ${drNameN(r.b)}</td><td class="l">${r.cur?`<b>${DR_ASP[r.cur.asp]}</b>, точен ${dt(r.cur.x)}`:''}</td><td class="l">${up?`${DR_ASP[up.asp]} – ${dt(up.x)} (${age(up.x)} г.)`:'няма до 100 г.'}</td></tr><tr class="ecdet" hidden><td colspan="4">Датата ${dm(r.next)} не се активира всяка година. Тя е денят, на който падат точните аспекти на тази двойка, но само в годините, в които аспект наистина има. През живота д. ${drNameN(r.a)} прави към н. ${drNameN(r.b)} следните мажорни аспекти (действат ${String(r.orb).replace('.',',')} г. преди и след точната дата):<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px">${life||'няма мажорни аспекти до 100 г.'}</div></td></tr>`; }).join('')}</tbody>`;
   if(!$('dpYL').dataset.w){ $('dpYL').dataset.w=1;
     $('dpYL').addEventListener('click',e=>{ const tr=e.target.closest('tr.dprow'); if(!tr) return; const d=tr.nextElementSibling; if(d&&d.classList.contains('ecdet')) d.hidden=!d.hidden; });
     $('dpYM').addEventListener('click',e=>{ const td=e.target.closest('td[data-pr]'); if(!td) return; const tr=$('dpYL').querySelector(`tr.dprow[data-pr="${td.dataset.pr}"]`); if(!tr) return; tr.nextElementSibling.hidden=false; tr.scrollIntoView({behavior:'smooth',block:'center'}); }); }
@@ -14359,4 +14359,59 @@ function backupJson(){ return JSON.stringify({app:'ephemeris', version:1, profil
 })();
 </script>
 
+<style id="foldCss">
+.fh{cursor:pointer;position:relative;padding-right:30px!important;user-select:none}
+.fh::after{content:'';position:absolute;right:6px;top:50%;width:9px;height:9px;border-right:2.5px solid var(--accent,#7a6cf0);border-bottom:2.5px solid var(--accent,#7a6cf0);transform:translateY(-75%) rotate(45deg);transition:transform .2s}
+.fold>.fh::after,.fold>.hmbody>.fh::after{transform:translateY(-35%) rotate(-45deg)}
+.fh:hover{color:var(--accent,#7a6cf0)}
+section[id^="tab-"] .panel.fold>:not(.fh),section[id^="tab-"] .ntcard.fold>:not(.fh),section[id^="tab-"] .hmcard.fold>.hmbody>:not(.fh):not(.hmmotto){display:none!important}
+section[id^="tab-"] .panel.fold>.fh{margin-bottom:0}
+section[id^="tab-"] .hmcard.fold .hmmotto{margin-bottom:0}
+#foldBar{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:900;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+#foldBar .fbrow{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#foldBar button{font:600 13px/1 var(--f-body,inherit);padding:9px 13px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent,#7a6cf0) 40%,transparent);background:var(--panel,#fff);color:var(--ink,#222);box-shadow:0 6px 18px -8px rgba(0,0,0,.35);cursor:pointer}
+#foldBar button:hover{background:color-mix(in srgb,var(--accent,#7a6cf0) 12%,var(--panel,#fff))}
+#foldBar button.pri{background:linear-gradient(135deg,#7a6cf0,#e8a33d);color:#fff;border-color:transparent}
+#foldToc{max-height:min(60vh,520px);overflow:auto;width:min(360px,calc(100vw - 28px));background:var(--panel,#fff);border:1px solid var(--line,#ddd);border-radius:14px;box-shadow:0 14px 40px -16px rgba(0,0,0,.4);padding:8px}
+#foldToc a{display:flex;gap:8px;align-items:baseline;padding:7px 10px;border-radius:9px;color:var(--ink,#222);text-decoration:none;font-size:13.5px;line-height:1.35}
+#foldToc a:hover{background:color-mix(in srgb,var(--gold,#e8a33d) 14%,transparent)}
+#foldToc a.sub{padding-left:22px;font-size:13px;color:var(--muted,#666)}
+#foldToc a i{font-style:normal;font-size:11px;color:var(--muted,#888);margin-left:auto;flex:0 0 auto}
+#foldToc .tt{font:700 12px/1 var(--f-body,inherit);text-transform:uppercase;letter-spacing:.06em;color:var(--muted,#888);padding:6px 10px 8px}
+@media (max-width:640px){#foldBar button{padding:8px 11px;font-size:12px}}
+@media print{#foldBar{display:none!important}.fh::after{display:none}section[id^="tab-"] .fold>*,section[id^="tab-"] .fold>.hmbody>*{display:revert!important}}
+</style>
+<div id="foldBar"><div id="foldToc" hidden></div><div class="fbrow"><button type="button" class="pri" id="fbToc">Съдържание</button><button type="button" id="fbClose">Свий всички</button><button type="button" id="fbOpen">Разгъни всички</button><button type="button" id="fbTop" title="Към началото">Нагоре</button></div></div>
+<script>
+(function(){
+  const LS='eph.fold'; let F={}; try{ F=JSON.parse(localStorage.getItem(LS)||'{}')||{}; }catch(e){}
+  const save=()=>{ try{ localStorage.setItem(LS,JSON.stringify(F)); }catch(e){} };
+  const SEL='section[id^="tab-"] .hmcard, section[id^="tab-"] .ntcard, section[id^="tab-"] .panel';
+  const head=el=>{ if(el.classList.contains('hmcard')) return el.querySelector(':scope>.hmbody>h3'); const h=el.firstElementChild; return h&&(/^H[23]$/.test(h.tagName))&&h.textContent.trim()?h:null; };
+  const ttl=h=>h.textContent.split(' · ')[0].replace(/\s+/g,' ').trim();
+  const keyOf=(el,h)=>{ const sec=el.closest('section[id^="tab-"]'); return (sec?sec.id:'')+'|'+ttl(h).slice(0,90); };
+  const curSec=()=>document.querySelector('section[id^="tab-"]:not([hidden])');
+  let busy=false;
+  function scan(){ busy=false; document.querySelectorAll(SEL).forEach(el=>{ if(el.closest('.rpbody,.rpdoc')) return; const h=head(el); if(!h) return;
+    if(!h.classList.contains('fh')){ h.classList.add('fh'); h.setAttribute('role','button'); h.tabIndex=0; h.title='Натиснете, за да свиете или разгънете'; }
+    const k=keyOf(el,h); if(el.dataset.fk!==k){ el.dataset.fk=k; el.classList.toggle('fold',!!F[k]); } h.setAttribute('aria-expanded',el.classList.contains('fold')?'false':'true'); }); }
+  const later=()=>{ if(!busy){ busy=true; requestAnimationFrame(scan); } };
+  new MutationObserver(later).observe(document.body,{childList:true,subtree:true,characterData:true});
+  scan();
+  function setFold(el,v){ el.classList.toggle('fold',v); const k=el.dataset.fk; if(k){ if(v) F[k]=1; else delete F[k]; } const h=head(el); if(h) h.setAttribute('aria-expanded',v?'false':'true'); }
+  function toggle(h){ const el=h.closest('.hmcard,.ntcard,.panel'); if(!el||head(el)!==h) return; setFold(el,!el.classList.contains('fold')); save(); }
+  document.addEventListener('click',e=>{ const h=e.target.closest('.fh'); if(!h||e.target.closest('a,button,input,select,textarea,label')) return; toggle(h); });
+  document.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('fh')){ e.preventDefault(); toggle(e.target); } });
+  const items=()=>{ const sec=curSec(); return sec?[...sec.querySelectorAll('.hmcard,.ntcard,.panel')].filter(el=>el.dataset.fk&&head(el)&&!el.closest('[hidden]')):[]; };
+  const toc=document.getElementById('foldToc');
+  document.getElementById('fbClose').onclick=()=>{ items().forEach(el=>{ if(!el.querySelector('.controls')) setFold(el,true); }); save(); toc.hidden=true; };
+  document.getElementById('fbOpen').onclick=()=>{ items().forEach(el=>setFold(el,false)); save(); toc.hidden=true; };
+  document.getElementById('fbTop').onclick=()=>{ toc.hidden=true; window.scrollTo({top:0,behavior:'smooth'}); };
+  document.getElementById('fbToc').onclick=()=>{ if(!toc.hidden){ toc.hidden=true; return; } const L=items(), sec=curSec(), tb=sec&&document.querySelector(`[role="tab"][data-tab="${sec.id.slice(4)}"]`);
+    toc.innerHTML=`<div class="tt">${tb?tb.textContent:'Съдържание'}</div>`+(L.length?L.map((el,i)=>{ const sub=el.parentElement.closest('.hmcard,.ntcard,.panel'); return `<a href="#" data-i="${i}" class="${sub&&sub.dataset.fk?'sub':''}">${ttl(head(el)).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}${el.classList.contains('fold')?'<i>свито</i>':''}</a>`; }).join(''):'<div class="tt">Няма раздели</div>');
+    toc.hidden=false;
+    toc.onclick=ev=>{ const a=ev.target.closest('a[data-i]'); if(!a) return; ev.preventDefault(); const el=L[+a.dataset.i]; let p=el; while(p){ if(p.classList&&p.classList.contains('fold')) setFold(p,false); p=p.parentElement&&p.parentElement.closest('.hmcard,.ntcard,.panel'); } setFold(el,false); save(); toc.hidden=true; el.scrollIntoView({behavior:'smooth',block:'start'}); }; };
+  document.addEventListener('click',e=>{ if(!toc.hidden&&!e.target.closest('#foldBar')) toc.hidden=true; });
+})();
+</script>
 </body></html>
