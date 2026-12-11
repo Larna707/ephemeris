@@ -282,7 +282,7 @@ th{background:var(--panel)}
 table.trrt td,table.trrt th{text-align:center;font-family:var(--f-body);font-size:13px;white-space:normal;vertical-align:middle}table.trrt td.l,table.trrt th.l{white-space:nowrap;text-align:left}table.trrt .sym{font-family:var(--f-sym);font-size:17px;color:var(--gold)}.trtoday{min-width:7.5em}
 .trrh>summary{cursor:pointer;list-style:none}.trrh>summary::-webkit-details-marker{display:none}
 .drscroll{max-height:620px;overflow-y:auto;padding-right:6px}
-.dpym th,.dpym td{text-align:center;font-size:12.5px;padding:5px 6px;min-width:3.6em}.dpym td.c{cursor:pointer;border-radius:6px}.dpym td.c:hover{background:color-mix(in srgb,var(--gold) 16%,transparent)}.dpym td.x{color:var(--muted,#999)}.dpym td.on{background:color-mix(in srgb,#2e7d4f 16%,transparent);font-weight:700}.dpym td.soon,.dptab tr.dpsoon td{background:color-mix(in srgb,var(--gold) 20%,transparent)}.dpym th.r{text-align:left}.dptab tr.dprow{cursor:pointer}.dptab tr.dprow:hover td{background:color-mix(in srgb,var(--gold) 10%,transparent)}.dptab tr.dpnow td{background:color-mix(in srgb,#2e7d4f 12%,transparent)}.dptab td{font-size:13px;vertical-align:top}.dptab tr.ecdet td{font-size:13px;line-height:1.5}
+.dpym th,.dpym td{text-align:center;font-size:12.5px;padding:5px 6px;min-width:3.6em}.dpym td.c{cursor:pointer;border-radius:6px}.dpym td.c:hover{background:color-mix(in srgb,var(--gold) 16%,transparent)}.dpym td.x{color:var(--muted,#999)}.dpym td.on{background:color-mix(in srgb,#2e7d4f 16%,transparent);font-weight:700}.dpym td.soon,.dptab tr.dpsoon td{background:color-mix(in srgb,var(--gold) 20%,transparent)}.dpym th.r{text-align:left}#vcT th,#vcT td{text-align:left;white-space:nowrap}.dptab tr.dprow{cursor:pointer}.dptab tr.dprow:hover td{background:color-mix(in srgb,var(--gold) 10%,transparent)}.dptab tr.dpnow td{background:color-mix(in srgb,#2e7d4f 12%,transparent)}.dptab td{font-size:13px;vertical-align:top}.dptab tr.ecdet td{font-size:13px;line-height:1.5}
 .drh{margin:14px 0 6px;font-size:14px;letter-spacing:.02em;color:var(--muted)}
 .drul li{margin-bottom:10px;line-height:1.5}
 table.drpair{font-size:12px}td.drpc{cursor:pointer;line-height:1.25}td.drpc:hover{background:color-mix(in srgb,var(--gold) 12%,transparent)}.drpy{display:block;font-size:10.5px}.drpp{color:var(--muted);margin-right:4px}.drpn{color:#2e7d4f;font-weight:600}.drpnow{outline:1px solid #2e7d4f;border-radius:4px;padding:0 2px}table.drpair td,table.drpair th{padding:3px 6px;white-space:nowrap}
@@ -1324,9 +1324,20 @@ body.rpprint{padding:16px;max-width:900px;margin:0 auto}
       <div class="panel"><h2>Следващи събития</h2><ul class="evlist" id="mnNext"></ul></div>
     </div>
     <div class="panel" style="margin-top:18px">
+      <h2 id="vcHead">Луна без курс: периодите за следващите 30 дни</h2>
+      <p class="int-hint">Луната е <b>без курс</b> от последния си точен мажорен аспект (съвпад, секстил, квадрат, тригон, опозиция) с планета в даден знак до влизането си в следващия знак. В това време започнатото по правило „не следва плана“: не дава резултат, отлага се или се оказва ненужно. Не е подходящо за нови начинания, подписване на договори, важни покупки, интервюта и важни решения. Подходящо е за рутинна работа, довършване на започнатото, почивка, медитация и вътрешна работа. Периодите са от няколко минути до около 2 дни; кратките (под 1 час) обикновено не се взимат предвид.</p>
+      <div class="controls">
+        <label class="field"><span>Последен аспект с</span><select id="vcMode"><option value="mod">Всички планети (до Плутон)</option><option value="trad">Традиционни планети (до Сатурн)</option></select></label>
+        <label class="field"><span>От дата</span><input type="date" id="vcFrom"></label>
+        <button type="button" id="vcNow">Днес</button>
+      </div>
+      <div class="scroll"><table id="vcT" class="ectab dptab"></table></div>
+      <p class="note" id="vcNote" style="margin-top:8px">Часовете са в часовата зона, избрана за сайта. Изборът на планетите важи за целия раздел: картите, календара и избора на момент.</p>
+    </div>
+    <div class="panel" style="margin-top:18px">
       <h2 id="mnCalHead">Лунен календар</h2>
       <div class="flex" style="margin-bottom:10px"><button type="button" id="mnPrev" aria-label="Предишен месец">‹</button><input type="month" id="mnMonth" min="1900-01" max="2100-12"><button type="button" id="mnNext1" aria-label="Следващ месец">›</button><button type="button" id="mnToday">Този месец</button></div>
-      <p class="note">Всеки ден: фазата и знакът на Луната по обяд, влизане в нов знак (→), периоди на празна Луна, перигей и апогей, затъмнения. Часовете са в зоната, избрана горе. Календарът работи за всяка година от 1900 до 2100.</p>
+      <p class="note">Всеки ден: фазата и знакът на Луната по обяд, влизане в нов знак (→), периоди на Луна без курс, перигей и апогей, затъмнения. Часовете са в зоната, избрана горе. Календарът работи за всяка година от 1900 до 2100.</p>
       <div class="mcal" id="mnCal"></div>
     </div>
     <div class="panel" style="margin-top:18px">
@@ -12946,9 +12957,11 @@ function moonDec(d){ const eq=Astronomy.Equator(Astronomy.Body.Moon, d, new Astr
 function moonLat(d){ return Astronomy.EclipticGeoMoon(AC.T(d)).lat; }
 function moonDist(d){ return Astronomy.GeoMoon(d).Length()*AUKM; }
 const OBL=23.44;
+const VOC_MOD=['Sun','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto'], VOC_TRAD=['Sun','Mercury','Venus','Mars','Jupiter','Saturn'];
+function vocMode(){ return store.get('vocMode','mod'); }
 function voidFor(tIn, tOut){ // последен мажорен аспект на Луната в знака
   let last=null;
-  ['Sun','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto'].forEach(k=>{ const p=perfs('Moon',k,tIn,tOut,0.02); if(p.length && (!last||p[p.length-1].d>last.d)) last=p[p.length-1]; });
+  (vocMode()==='trad'?VOC_TRAD:VOC_MOD).forEach(k=>{ const p=perfs('Moon',k,tIn,tOut,0.02); if(p.length && (!last||p[p.length-1].d>last.d)) last=p[p.length-1]; });
   return last;
 }
 function lunarDay(d, lat, lon){
@@ -13013,7 +13026,7 @@ function runMoon(){
     mnCard('Деклинация', `${Math.abs(dec).toFixed(2)}° ${dec>=0?'северна':'южна'}`, Math.abs(dec)>OBL ? 'Луната е извън граници (по-далеч от Слънцето може да стигне). Емоциите са по-необичайни и непредвидими.' : `Разстояние от небесния екватор. ${dec>=0?'Северна Луна стои по-високо в небето в България.':'Южна Луна стои ниско в небето в България.'}`),
     mnCard('Ширина', `${Math.abs(lt).toFixed(2)}° ${lt>=0?'северна':'южна'}`, `Отклонение от еклиптиката. Луната ${lt2>lt?'се изкачва на север (към възходящия възел или след него)':'слиза на юг'}. До най-близкия възел: ${dn.toFixed(1)}°.`),
     mnCard('Разстояние', `${Math.round(dist).toLocaleString('bg-BG')} км`, `${dist<362000?'Близо до перигея (суперлуние, ако съвпадне с новолуние или пълнолуние). ':dist>404000?'Близо до апогея (Луната изглежда по-малка). ':''}${ap?`Следващ ${ap.kind===0?'перигей':'апогей'}: ${fmtDT(ap.time.date)}.`:''}`),
-    mnCard('Празна Луна', vo && d>=vo.d ? 'Празна' : 'Активна', vo ? (d>=vo.d ? `От ${fmtDT(vo.d)} (последен аспект: ${aspOf(vo.asp).n} с ${pn(vo.k)}) до ${fmtDT(tOut)}. Не е добро време за нови начинания.` : `Последният аспект в този знак е ${aspOf(vo.asp).n} с ${pn(vo.k)} в ${fmtDT(vo.d)}. След него Луната е празна до ${fmtDT(tOut)}.`) : 'Не намирам аспекти в този знак.'),
+    mnCard('Луна без курс', vo && d>=vo.d ? 'Без курс' : 'Има курс', vo ? (d>=vo.d ? `От ${fmtDT(vo.d)} (последен аспект: ${aspOf(vo.asp).n} с ${pn(vo.k)}) до ${fmtDT(tOut)}. Не е добро време за нови начинания.` : `Последният аспект в този знак е ${aspOf(vo.asp).n} с ${pn(vo.k)} в ${fmtDT(vo.d)}. След него Луната е без курс до ${fmtDT(tOut)}.`) : 'Не намирам аспекти в този знак.'),
     mnCard('Изгрев и залез', `${tOnly(rs.rise)} / ${tOnly(rs.set)}`, 'Изгрев и залез на Луната за избраното място и ден.'),
     mnCard('Възли', `${dn.toFixed(1)}° от възел`, sunNode<18 ? 'Сезон на затъмненията: Слънцето е близо до лунните възли.' : 'Извън сезона на затъмненията.'),
     (()=>{ const pa=active(), nn=natalOf(pa), en=norm(nn.pts.find(x=>x.k==='Moon').lon-nn.pts.find(x=>x.k==='Sun').lon), pp=mphOf(en); return mnCard('Луна при раждане', pp.n, `${pa.name}: ${en<180?'растяща':'намаляваща'} Луна, ${en.toFixed(0)}° от Слънцето (по Ръдхиър: ${phaseName(en)}). ${pp.s}`); })()
@@ -13030,16 +13043,32 @@ function runMoon(){
   const ev=[]; const to=new Date(d.getTime()+35*864e5);
   AC.lunations(d,to).forEach(x=>ev.push({d:x.date, t: x.kind==='phase' ? `${['Новолуние','Първа четвърт','Пълнолуние','Последна четвърт'][x.q]} в ${Ltxt(x.lon)}` : `${x.kind==='solEcl'?'Слънчево':'Лунно'} затъмнение (${ECL_BG[x.type]||x.type}) в ${Ltxt(x.lon)}`}));
   if (tOut) ev.push({d:tOut, t:`Луната влиза в ${SIGNS[(s+1)%12]}`});
-  if (vo && vo.d>d) ev.push({d:vo.d, t:'Луната става празна (без курс)'});
+  if (vo && vo.d>d) ev.push({d:vo.d, t:'Луната става без курс'});
   let a2=ap; for(let i=0;i<2&&a2;i++){ ev.push({d:a2.time.date, t:a2.kind===0?`Перигей (${Math.round(a2.dist_km).toLocaleString('bg-BG')} км)`:`Апогей (${Math.round(a2.dist_km).toLocaleString('bg-BG')} км)`}); a2=Astronomy.NextLunarApsis(a2); }
   ev.sort((a,b)=>a.d-b.d);
   $('mnNext').innerHTML=ev.slice(0,10).map(x=>`<li><time>${fmtDT(x.d)}</time><span>${x.t}</span></li>`).join('');
-  renderMoonCal(); renderMoonYear();
+  renderMoonCal(); renderMoonYear(); renderVoc();
+}
+function renderVoc(){
+  const t=$('vcT'); if(!t) return;
+  if(!$('vcMode').dataset.w){ $('vcMode').dataset.w=1; $('vcMode').value=vocMode();
+    $('vcMode').onchange=()=>{ store.set('vocMode',$('vcMode').value); for(const k in calCache) delete calCache[k]; try{ runMoon(); }catch(e){ renderVoc(); } };
+    $('vcFrom').onchange=()=>renderVoc(); $('vcNow').onclick=()=>{ $('vcFrom').value=isoDay(new Date()); renderVoc(); }; }
+  if(!$('vcFrom').value) $('vcFrom').value=isoDay(new Date());
+  const from=dayStartUTC($('vcFrom').value), to=new Date(from.getTime()+30*864e5), now=new Date();
+  const ing=AC.ingresses('Moon', new Date(from.getTime()-3*864e5), new Date(to.getTime()+3*864e5)).sort((a,b)=>a.date-b.date), rows=[];
+  const pn=k=>({Sun:'Слънцето',Moon:'Луната'}[k]||yrPN(k));
+  for(let i=1;i<ing.length;i++){ const vo=voidFor(ing[i-1].date, ing[i].date); const st=vo?vo.d:ing[i-1].date, en=ing[i].date; if(en<from||st>to) continue;
+    rows.push({st,en,vo,s0:(ing[i].sign+11)%12,s1:ing[i].sign}); }
+  const dur=ms=>{ const m=Math.round(ms/6e4), h=Math.floor(m/60); return h>=24?`${Math.floor(h/24)} д. ${h%24} ч.`:h?`${h} ч. ${m%60} мин.`:`${m} мин.`; };
+  t.innerHTML=`<thead><tr><th>Начало</th><th>Край</th><th>Продължителност</th><th>Последен аспект</th><th>Знак</th><th></th></tr></thead><tbody>${rows.map(r=>{
+    const cur=now>=r.st&&now<r.en, short=r.en-r.st<36e5;
+    return `<tr class="${cur?'dpnow':''}"><td><b>${fmtDT(r.st)}</b></td><td>${fmtDT(r.en)}</td><td>${dur(r.en-r.st)}</td><td class="l">${r.vo?`${aspOf(r.vo.asp).n} ${/^[СсЗз]/.test(pn(r.vo.k))?'със':'с'} ${pn(r.vo.k)}`:'няма аспект в знака'}</td><td class="l">${SIGNS[r.s0]} → ${SIGNS[r.s1]}</td><td class="l">${cur?'<b>сега</b>':short?'<span class="note">кратък</span>':''}</td></tr>`; }).join('')||'<tr><td>Не намирам периоди.</td></tr>'}</tbody>`;
 }
 // ---------- календар ----------
 const calCache={};
 function moonMonthData(y,m){
-  const key=y+'-'+m+'|'+dispTz; if (calCache[key]) return calCache[key];
+  const key=y+'-'+m+'|'+dispTz+'|'+vocMode(); if (calCache[key]) return calCache[key];
   const ds=s=>dayStartUTC(s), pad=x=>String(x).padStart(2,'0');
   const from=ds(`${y}-${pad(m)}-01`), to=ds(m===12?`${y+1}-01-01`:`${y}-${pad(m+1)}-01`);
   const ev={}; const add=(dt,html,cls)=>{ const k=isoDay(dt); (ev[k]=ev[k]||[]).push({dt,html,cls}); };
@@ -13050,7 +13079,7 @@ function moonMonthData(y,m){
   const ing=AC.ingresses('Moon', new Date(from.getTime()-3*864e5), to).sort((a,b)=>a.date-b.date);
   ing.forEach((x,i)=>{
     if (x.date>=from) add(x.date, `→ <span class="sg">${SGg[x.sign]}</span> ${tOnly(x.date)}`, 'ing');
-    if (i>0){ const vo=voidFor(ing[i-1].date, x.date); if (vo && x.date>=from){ add(vo.d>=from?vo.d:from, vo.d<from ? `Празна до ${tOnly(x.date)}` : isoDay(vo.d)===isoDay(x.date) ? `Празна ${tOnly(vo.d)}–${tOnly(x.date)}` : `Празна от ${tOnly(vo.d)}`, 'voc'); } }
+    if (i>0){ const vo=voidFor(ing[i-1].date, x.date); if (vo && x.date>=from){ add(vo.d>=from?vo.d:from, vo.d<from ? `Без курс до ${tOnly(x.date)}` : isoDay(vo.d)===isoDay(x.date) ? `Без курс ${tOnly(vo.d)}–${tOnly(x.date)}` : `Без курс от ${tOnly(vo.d)}`, 'voc'); } }
   });
   let a=Astronomy.SearchLunarApsis(from); while(a.time.date<to){ add(a.time.date, a.kind===0?`Перигей ${tOnly(a.time.date)}`:`Апогей ${tOnly(a.time.date)}`, 'aps'); a=Astronomy.NextLunarApsis(a); }
   return calCache[key]={from,to,ev};
