@@ -10591,19 +10591,21 @@ function drNameN(k){ return k==='Node'?'Северен възел':k==='SNode'?'
 function drCusp(h){ return h===1?'Асцендента (К1)':h===4?'IC (К4)':h===7?'Десцендента (К7)':h===10?'MC (К10)':`върха на ${h} дом (К${h})`; }
 function drCuspN(h){ return h===1?'ASC':h===4?'IC':h===7?'DSC':h===10?'MC':'К'+h; }
 function drPts(n){ const P=k=>n.pts.find(x=>x.k===k); const L=P10.filter(k=>P(k)).map(k=>({k,lon:P(k).lon,house:P(k).house}));
-  const nd=P('Node'); if(nd){ L.push({k:'Node',lon:nd.lon,house:nd.house}); L.push({k:'SNode',lon:norm(nd.lon+180),house:AC.houseOf(norm(nd.lon+180),n.hs.cusp)}); } return L; }
+  const nd=P('Node'); if(nd){ L.push({k:'Node',lon:nd.lon,house:nd.house}); L.push({k:'SNode',lon:norm(nd.lon+180),house:AC.houseOf(norm(nd.lon+180),n.hs.cusp)}); }
+  const ch=P('Chiron'); if(ch&&isFinite(ch.lon)) L.push({k:'Chiron',lon:ch.lon,house:ch.house}); // по курса: съвпадите на Хирон „отключват“ събития
+  return L; }
 function drRules(n,k){ return [1,2,3,4,5,6,7,8,9,10,11,12].filter(h=>RUL_MOD[sgn(n.hs.cusp[h])]===k); }
 function drOrb(a,b,asp){ if(!DR_MAJ.includes(asp)||store.get('drOrbM','course')==='course') return 1; if(a==='Sun'||b==='Sun') return 2; if(a==='Moon'||b==='Moon') return 1.5; return 1; }
 // всички фактори с точна дъга в [x0,x1]
 function drFactors(n, x0, x1, o){
   const out=[], pts=drPts(n), aspL=o.all?DR_ALL:DR_MAJ, cusps=o.noT?[]:[1,2,3,4,5,6,7,8,9,10,11,12];
   const hits=(pl, al, asp)=>{ const r=[]; [asp, -asp].forEach((s,i)=>{ if(i===1&&(asp===0||asp===180)) return; let x=norm(al+s-pl); while(x<x0-3) x+=360; for(; x<=x1+3; x+=360) r.push(x); }); return r; };
-  const nodeOk=(k,asp)=>!((k==='Node'&&![0,90].includes(asp))||(k==='SNode'&&asp!==0));
+  const nodeOk=(k,asp)=>!((k==='Node'&&![0,90].includes(asp))||(k==='SNode'&&asp!==0)||(k==='Chiron'&&asp!==0));
   pts.forEach(P=>{ // планета/възел -> връх
     cusps.forEach(h=>aspL.forEach(a=>{ if(!nodeOk(P.k,a)) return; if(P.k==='SNode'&&a!==0) return; hits(P.lon,n.hs.cusp[h],a).forEach(x=>{ const ob=drOrb(P.k,'',a); if(x+ob>=x0&&x-ob<=x1) out.push({t:1,pk:P.k,h,a,x,ob}); }); }));
     pts.forEach(Q=>{ if(Q.k===P.k) return; if((P.k==='Node'&&Q.k==='SNode')||(P.k==='SNode'&&Q.k==='Node')) return;
       aspL.forEach(a=>{ if(!nodeOk(P.k,a)||!nodeOk(Q.k,a)) return; if((P.k==='SNode'||Q.k==='SNode')&&a!==0) return; hits(P.lon,Q.lon,a).forEach(x=>{ const ob=drOrb(P.k,Q.k,a); if(x+ob>=x0&&x-ob<=x1) out.push({t:4,pk:P.k,qk:Q.k,a,x,ob}); }); }); });
-    for(let b=Math.ceil((P.lon+x0)/30)*30; b<=P.lon+x1; b+=30){ if(P.k==='Node'||P.k==='SNode') continue; out.push({t:5,pk:P.k,s:((b/30)%12+12)%12,x:b-P.lon,ob:0.5}); }
+    for(let b=Math.ceil((P.lon+x0)/30)*30; b<=P.lon+x1; b+=30){ if(P.k==='Node'||P.k==='SNode'||P.k==='Chiron') continue; out.push({t:5,pk:P.k,s:((b/30)%12+12)%12,x:b-P.lon,ob:0.5}); }
   });
   cusps.forEach(h=>{ const cl=n.hs.cusp[h];
     pts.forEach(Q=>aspL.forEach(a=>{ if(!nodeOk(Q.k,a)) return; if(Q.k==='SNode'&&a!==0) return; hits(cl,Q.lon,a).forEach(x=>{ const ob=drOrb('',Q.k,a); if(x+ob>=x0&&x-ob<=x1) out.push({t:2,h,qk:Q.k,a,x,ob}); }); }));
@@ -10629,11 +10631,13 @@ function drText(n, f, sex){
   if (f.t===1||f.t===2){ const k=f.t===1?f.pk:f.qk, h=f.h, r=hs(k), opp=(h+5)%12+1;
     let s=`<b>${h} дом:</b> ${DR_H[h-1]}. `;
     if (k==='Node'||k==='SNode') s+=nodeTxt(k,f.a)+' Възлите нямат управление: събитието е по значението на дома.';
+    else if (k==='Chiron') s+=`Хирон е ключ: ${f.t===1?'дирекционният Хирон стига до върха':'дирекционният връх стига до наталния Хирон'} и „отключва“ важно събитие по ${h} дом – например раждане при К4 или К5, брак при К7. Хирон няма управление: събитието е по дома. Може да се прояви и около година преди самото събитие – тогава започва процесът.${h===1||h===7?' Съвпадът с Десцендента е и опозиция с Асцендента, затова засяга и самия човек.':h===4||h===10?' Засяга и срещуположния дом по оста '+h+'–'+opp+'.':''}`;
     else { const pl=DR_PLANE[h], T=DR_PL[k]; s+=`${cap(drNameN(k))} тук: ${T[pl]}. ${r?`${cap(drNameN(k))} управлява ${r.replace(/, (\d+) дом$/,' и $1 дом')}: оттам идват обстоятелствата. `:''}${P(k)&&P(k).house&&P(k).house!==h?`Отразява се и на ${P(k).house} дом, където ${drNameN(k)} стои в натала.`:''}`; }
     if (f.axis&&f.axis.length) s+=` По оста се засяга и ${f.axis.join(', ')} дом.`; else if (f.a!==0&&f.a!==180&&false) s+='';
     return s; }
   if (f.t===4){ const A=f.pk, B=f.qk, na=drNatAsp(n,A,B), rB=hs(B), rA=hs(A), hB=P(B)?P(B).house:null;
     let s=(A==='Node'||A==='SNode'||B==='Node'||B==='SNode')?nodeTxt(A==='Node'||A==='SNode'?A:B,f.a)+' ':'';
+    if(A==='Chiron'||B==='Chiron') s+=`Хирон е ключ: съвпадът „отключва“ темите на ${A==='Chiron'?drNameN(B):drNameN(A)} – домовете, които тя управлява. `;
     if(f.a===0&&![A,B].some(k=>k==='Node'||k==='SNode')){ const pr=[A,B], M=['Mars','Saturn','Uranus','Pluto'], mat=pr.some(k=>M.includes(k)), act=(pr.includes('Moon')&&pr.some(k=>M.includes(k)))||(pr.includes('Mars')&&pr.includes('Saturn'))||(pr.includes('Saturn')&&pr.some(k=>['Neptune','Uranus','Pluto'].includes(k)));
       s+=`<span class="note">Съвпадът по Левин зависи от плана: в парите и вещите ${mat?'действа напрегнато':'действа хармонично'}; в дейността ${act?'действа напрегнато':'действа хармонично'}.</span> `; }
     s+=`${cap(drNameN(A))} (промисорът${rA?', управител на '+rA:''}) среща ${gw('натален',B)} ${drNameN(B)}${hB?' в '+hB+' дом':''}${rB?', управител на '+rB:''}. `;
@@ -10730,8 +10734,8 @@ function runDirP(){
   const p=active(), n=natalOf(p), noT=!!store.get('notime_'+p.id,false), PT=drPts(n).map(x=>x.k), yNow=new Date().getFullYear();
   if(!$('dpProm').options.length){
     const ptO=PT.map(k=>[k,drNameN(k)]), cuO=[1,2,3,4,5,6,7,8,9,10,11,12].map(h=>['h'+h,drCuspN(h)+(h%3===1?'':` (${h} дом)`)]);
-    fillSelect($('dpProm'),[['all','Всички'],['pl','Всички планети и възли'],['cu','Всички върхове на домове'],...ptO,...cuO],store.get('dpProm','all'));
-    fillSelect($('dpAcc'),[['all','Всички'],['pl','Всички планети и възли'],['cu','Всички върхове на домове'],['sign','Граница на знак (ингресия)'],...ptO,...cuO],store.get('dpAcc','all'));
+    fillSelect($('dpProm'),[['all','Всички'],['pl','Всички планети, възли и Хирон'],['cu','Всички върхове на домове'],...ptO,...cuO],store.get('dpProm','all'));
+    fillSelect($('dpAcc'),[['all','Всички'],['pl','Всички планети, възли и Хирон'],['cu','Всички върхове на домове'],['sign','Граница на знак (ингресия)'],...ptO,...cuO],store.get('dpAcc','all'));
     fillSelect($('dpAsp'),[['maj','Мажорни аспекти и ингресии'],['all','Всички аспекти и ингресии'],['ing','Само ингресии'],...DR_ALL.map(a=>[String(a),DR_ASP[a]+(a&&!/°/.test(DR_ASP[a])?` (${a}°)`:'')])],store.get('dpAsp','maj'));
     fillSelect($('dpKind'),DR_KINDS,store.get('drKind','one'));
     fillSelect($('dpTheme'),[['','Без тема'],...Object.entries(DPC).map(([k,v])=>[k,v.t])],store.get('dpTheme',''));
@@ -10843,7 +10847,7 @@ function runDir(){
       `<ul class="ntul">${L.join('')}</ul>${kind==='one'||kind==='sa'||kind==='nai'?`<p><b>Аспекти на цялата карта към себе си:</b> ${self.map(x=>`${Math.round(x.ag)} г. ${x.nm}${x.t?' ('+x.t+')':''}`).join('; ')}.</p>`:''}`,''));
   }
   // дати на двойките
-  if (kind==='one'){ const K=drPts(n).filter(x=>x.k!=='SNode'), b=n.date, nowY=new Date().getUTCFullYear(), AG={0:'☌',60:'⚹',72:'Q',90:'□',120:'△',180:'☍'};
+  if (kind==='one'){ const K=drPts(n).filter(x=>x.k!=='SNode'&&x.k!=='Chiron'), b=n.date, nowY=new Date().getUTCFullYear(), AG={0:'☌',60:'⚹',72:'Q',90:'□',120:'△',180:'☍'};
     const yrs=(P,Q)=>{ const r=[]; DR_MAJ.forEach(a=>[a,-a].forEach((s,i)=>{ if(i&&(a===0||a===180)) return; for(let x=norm(Q.lon+s-P.lon); x<=95; x+=360){ const dt=new Date(b.getTime()+x*YEAR*864e5); r.push({a,y:dt.getUTCFullYear(),d:dt}); } })); return r.sort((u,v)=>u.d-v.d); };
     const dm=d=>String(d.getUTCDate()).padStart(2,'0')+'.'+String(d.getUTCMonth()+1).padStart(2,'0');
     const cell=(P,Q)=>{ const L=yrs(P,Q); if(!L.length) return '<td>–</td>'; const nx=L.find(x=>x.y>=nowY), pv=L.filter(x=>x.y<nowY).pop();
@@ -10855,7 +10859,7 @@ function runDir(){
        <div id="drPairInfo" class="note">Знаци: ☌ съвпад, ⚹ секстил, Q квинтил, □ квадрат, △ тригон, ☍ опозиция. Аспектът действа година преди и година след точната дата (2 години общо); при орбиса по Левин за Слънцето е по две години, за Луната по година и половина.</div>`,''));
   }
   // други символични мерки
-  { const nat=drPts(n).filter(x=>x.k!=='SNode'), M=[['duo','Дуоденарни (2°30′/г.)'],['fr','Франкланд (4/7°/г.)'],['nar','Наронови (0°36′/г.)']].filter(x=>x[0]!==kind);
+  { const nat=drPts(n).filter(x=>x.k!=='SNode'&&x.k!=='Chiron'), M=[['duo','Дуоденарни (2°30′/г.)'],['fr','Франкланд (4/7°/г.)'],['nar','Наронови (0°36′/г.)']].filter(x=>x[0]!==kind);
     const lst=M.map(([kk,t])=>{ const Xk=drArc(n,d,kk), F=drFactors(n,Xk,Xk,{kind:kk,all:false,noT}).filter(f=>(f.t===1||f.t===2||f.t===4)&&Math.abs(f.x-Xk)<=1&&[0,90,180,120,60].includes(f.a));
       return `<li><b>${t}:</b> ${F.length?F.slice(0,6).map(f=>drLabel(f)+` (${Math.abs(f.x-Xk).toFixed(1)}°)`).join('; '):'няма контакти до 1°'}</li>`; });
     const pol=norm(age*30/7), ag=norm(age), polA=[]; nat.forEach(Q=>[0,60,90,120,180].forEach(a=>{ [pol,ag].forEach((L,i)=>{ const o=Math.abs(Math.abs(dif(L,Q.lon))-a); if(o<=1.5) polA.push(`${i?'Възрастта по зодиака':'Точката на живота'} ${DR_ASP[a]} ${drNameN(Q.k)} (${o.toFixed(1)}°)`); }); }));
