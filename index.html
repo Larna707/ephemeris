@@ -1061,7 +1061,7 @@ body.rpprint{padding:16px;max-width:900px;margin:0 auto}
       </div>
       <p class="note">Натиснете ред, за да видите тълкуването по метода на Левин. Зеленият ред е аспект, който действа в момента. За годината на фокус до всеки аспект има орбис към избраната дата и дали е сходящ (още не е точен) или разходящ (вече е минал точката); трите най-точни са отбелязани със звезда. Анализът на годината е в края на раздела.</p>
     </div>
-    <div class="panel" style="margin-top:18px"><h2>Списък на преминаванията</h2><div class="dpbar" id="dpBar"></div><div class="scroll"><table id="dpTable" class="ectab dptab"></table></div></div>
+    <div class="panel" style="margin-top:18px"><h2>Списък на преминаванията</h2><div class="controls" style="margin:2px 0 8px"><label class="field"><span>Експорт</span><select id="dpXScope"><option value="year">Годината на фокус (както е показана)</option><option value="yearAll">Годината на фокус с минорните</option><option value="vis">Целия списък (както е показан)</option><option value="all">Целия списък с минорните</option></select></label><button type="button" id="dpXls" class="primary">Експорт в Excel</button><span class="status" id="dpXStat"></span></div><div class="dpbar" id="dpBar"></div><div class="scroll"><table id="dpTable" class="ectab dptab"></table></div></div>
     <div class="panel" style="margin-top:18px">
       <h2>Годишните дати на двойките планети (Левин)</h2>
       <p class="int-hint">При символичните дирекции с мярка 1° на година всички точни аспекти на един промисор към един и същ акцептор падат на един и същ ден от годината – менят се само годините. Затова всяка двойка планети в картата има своя дата. Ако разменим промисора и акцептора, датата е друга: за 10 планети това са 10 × 9 = 90 дати. Датата не се активира всяка година: дирекционната планета минава 1° на година и прави точен аспект към дадена натална планета само няколко пъти през живота. Датата казва само в кой ден от годината ще падне точността, когато такъв аспект има.</p>
@@ -10787,15 +10787,62 @@ function runDirP(){
     const own=(f.t===1||f.t===2)&&!['Node','SNode'].includes(f.t===1?f.pk:f.qk)&&dpRuled(n,f.t===1?f.pk:f.qk).includes(f.h), onC=(f.t===1||f.t===2)&&f.a===0;
     const mk=!f.lk&&(own||onC)?`<div class="ecsub" style="margin-top:3px">${own?'<span class="chip gold">управител към своя връх – много силно</span> ':''}${onC?`<span class="chip">на върха: събитие по ${f.h} дом</span>`:''}</div>`:'';
     const lk=f.lk?`<div class="ecsub" style="margin-top:3px">${f.lk.map(x=>`<span class="chip${x.ax?'':' gold'}">${x.l}</span>`).join(' ')}</div>`:'', lkT=f.lk?`<p style="margin:0 0 6px"><b>Връзка по темата „${TH.t}“:</b> ${f.lk.map(x=>x.l).join('; ')}.${f.lk.every(x=>x.ax)?' Връзката е само по оста (срещуположния връх): по-слаба.':''}</p>`:'';
+    window.__dpX=window.__dpX||[]; if(i===0) window.__dpX=[];
+    { const o=aR-f.x; window.__dpX.push({prom:'д. '+nm(promOf(f),f.t===6), asp:(ing?(f.t===3&&f.conv?'обратна ингресия в':'ингресия в'):f.t===6&&f.a!==90&&DR_ASP[180-f.a]?DR_ASP[f.a]+' / '+DR_ASP[180-f.a]:DR_ASP[f.a]), deg:f.a!=null?f.a:'', acc:(ing||/^h/.test(accOf(f))?'':'н. ')+(ing?SIGNS[f.s]:nm(accOf(f),f.t===6)), tone:tn?toneN[tn]:(ing?'ингресия':''), maj:isMaj(f)?'мажорен':'минорен', type:{1:'планета → връх',2:'връх → планета',3:'ингресия на връх',4:'планета → планета',5:'ингресия на планета',6:'връх → връх'}[f.t], b:b, e:e, z:z, age:+age(e).toFixed(2), inY:inY(f), orb:inY(f)?+o.toFixed(4):'', orbT:inY(f)?(Math.abs(o)<1/60?'точен':o<0?'сходящ':'разходящ'):'', top:top3.has(f)?'★':'', cur:cur?'да':'', mark:[...(f.lk||[]).map(x=>x.l),...(own?['управител към своя връх – много силно']:[]),...(onC?['на върха: събитие по '+f.h+' дом']:[])].join('; '), txt:null, f}); }
     const acc=ing?SIGNS[f.s]:nm(accOf(f),f.t===6), txt=f.t===6?`Дирекционната ос ${drCuspN(f.h)}/${drCuspN(f.h+6)} прави аспект към наталната ос ${drCuspN(f.g)}/${drCuspN(f.g+6)}: свързват се домовете ${f.h} и ${f.h+6} с ${f.g} и ${f.g+6} (${DR_H[f.h-1]}; ${DR_H[f.g-1]}). Аспектите между върховете са второстепенни спрямо аспектите към планетите.`:drText(n,f,store.get('sex_'+p.id,''));
+    window.__dpX[window.__dpX.length-1].txt=txt;
     return `<tr data-i="${i}" class="dprow${cur?' dpnow':''}${tp?' dptop':''}${mn?' dpmin':''}"${mn?' hidden':''}><td class="l">${tp?'<span class="dpstar" title="Сред трите най-точни аспекта за годината на фокус">★</span>':''}<b>д. ${nm(promOf(f),f.t===6)}</b></td><td class="l">${asp}${tn?` <span class="chip ${toneC[tn]}">${toneN[tn]}</span>`:''}</td><td class="l"><b>${ing||/^h/.test(accOf(f))?'':'н. '}${acc}</b>${lk}${mk}</td><td>${b?fmtD(b):'раждане'}<div class="ecsub">−1°</div></td><td><b>${fmtD(e)}</b><div class="ecsub">${age(e).toFixed(1).replace('.',',')} г.</div></td><td>${fmtD(z)}<div class="ecsub">+1°</div></td><td class="dporb">${inY(f)?orbTxt(f):''}</td><td class="l">${cur?'<b>действа сега</b>':''}</td></tr><tr class="ecdet${mn?' dpmin':''}" hidden><td colspan="8">${lkT}${txt}</td></tr>`; });
   $('dpTable').innerHTML=fs.length?`<thead><tr><th>Промисор</th><th>Аспект</th><th>Акцептор</th><th>Начало</th><th>Точно</th><th>Край</th><th>Орбис ${fmtD(fD)}</th><th></th></tr></thead><tbody>${rows.join('')}</tbody>`:`<tbody><tr><td>Няма преминавания за избраните условия в този период.${TH?' По курса: ако за темата няма дирекционен аспект, моментът не е подходящ за тази промяна. Проверете и с „Всички аспекти и ингресии“ или с по-широк период.':''}</td></tr></tbody>`;
   $('dpBar').innerHTML=nMin?`<button type="button" id="dpMinT" class="chip">Покажи и минорните аспекти (${nMin})</button><span class="note">Показани са мажорните аспекти (съвпад, секстил, квадрат, тригон, опозиция) и ингресиите.</span>`:'';
+  window.__dpXmeta={name:p.name,fY,fD,kind,theme:TH?TH.t:''};
+  if(!fs.length) window.__dpX=[];
+  if(!$('dpXls').dataset.w){ $('dpXls').dataset.w=1; $('dpXls').addEventListener('click',dpExport); }
   runDirPYear(n,p);
   try{ runDirPAn(n,p,kind,fY,fD,noT); }catch(e){ $('dpAn').innerHTML='<p class="note">Анализът не можа да се изчисли.</p>'; console.error(e); }
   $('dpStatus').textContent=`${fs.length} преминавания · дъга ${x0.toFixed(1).replace('.',',')}°–${x1.toFixed(1).replace('.',',')}°${fs.length>MAX?` · показани първите ${MAX}, стеснете избора`:''}${noT?' · без час на раждане: върховете са изключени':''}`;
 }
 const DP_MAJ5=[0,60,90,120,180];
+function xlLoad(){ return new Promise((res,rej)=>{ if(window.XLSX) return res(window.XLSX); const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload=()=>res(window.XLSX); s.onerror=()=>rej(new Error('lib')); document.head.append(s); }); }
+async function fileSave(blob,name,st){ const say=t=>{ if(st) st.textContent=t; };
+  if(window.claude&&window.claude.use){ const dl=await window.claude.use('downloads').catch(()=>null);
+    if(dl){ try{ await dl.save({filename:name,data:blob}); say('Файлът е предаден за запис.'); }catch(e){ say(e&&e.code==='declined'?'Записът е отказан.':'Записът не е възможен тук.'); } return; } }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.append(a); a.click(); a.remove(); say('Файлът е изтеглен: '+name); }
+const plainTxt=h=>{ const d=document.createElement('div'); d.innerHTML=String(h||''); return d.textContent.replace(/\s+/g,' ').trim(); };
+const TRL={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sht',ъ:'a',ь:'y',ю:'yu',я:'ya'};
+const fileSafe=t=>String(t||'').toLowerCase().replace(/[а-я]/g,c=>TRL[c]||'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80)||'tablica';
+// sheets: [{name, rows:[[...]], widths:[...]}]; резерва – CSV (UTF-8 с BOM, разделител ;)
+async function xlExport(sheets,base,st){
+  try{ const X=await xlLoad(), wb=X.utils.book_new();
+    const ser=d=>(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-Date.UTC(1899,11,30))/864e5;
+    sheets.forEach(sh=>{ const ws=X.utils.aoa_to_sheet(sh.rows.map(r=>r.map(v=>v instanceof Date?{t:'n',v:ser(v),z:'dd.mm.yyyy'}:v))); if(sh.widths) ws['!cols']=sh.widths.map(w=>({wch:w})); if(sh.rows.length>1) ws['!autofilter']={ref:X.utils.encode_range({s:{r:0,c:0},e:{r:sh.rows.length-1,c:sh.rows[0].length-1}})}; X.utils.book_append_sheet(wb,ws,sh.name.slice(0,31)); });
+    const out=X.write(wb,{bookType:'xlsx',type:'array'});
+    await fileSave(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),base+'.xlsx',st);
+  }catch(e){ const sh=sheets[0], csv='\ufeff'+sh.rows.map(r=>r.map(v=>{ v=v instanceof Date?fmtD(v):v==null?'':String(v); return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }).join(';')).join('\r\n');
+    await fileSave(new Blob([csv],{type:'text/csv;charset=utf-8'}),base+'.csv',st); if(st) st.textContent+=' (CSV – библиотеката за Excel не се зареди)'; }
+}
+async function dpExport(){
+  const st=$('dpXStat'), M=window.__dpXmeta||{}, sc=$('dpXScope').value; let L=(window.__dpX||[]).slice();
+  if(!L.length){ st.textContent='Няма данни за експорт.'; return; }
+  const minOn=!($('dpAsp').value==='maj'&&!($('dpMinT')&&$('dpMinT').dataset.on==='1'));
+  if(sc==='year'||sc==='yearAll') L=L.filter(r=>r.inY); if((sc==='year'||sc==='vis')&&!minOn) L=L.filter(r=>r.maj==='мажорен');
+  if(!L.length){ st.textContent='Няма аспекти за годината на фокус.'; return; }
+  st.textContent='Подготвям файла…';
+  const d0=x=>{ if(!x) return ''; const m=fmtD(x).match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/); return m?new Date(Date.UTC(+m[3],+m[2]-1,+m[1])):new Date(Date.UTC(x.getUTCFullYear(),x.getUTCMonth(),x.getUTCDate())); };
+  const head=['Промисор','Аспект','Ъгъл (°)','Акцептор','Тон','Мажорен/минорен','Вид','Начало (−1°)','Точен','Възраст при точния','Край (+1°)',`Орбис към ${fmtD(M.fD)} (°)`,'Сходящ/разходящ','Топ 3','Действа сега','Връзка по темата / маркери','Тълкуване'];
+  const rows=[head,...L.map(r=>[r.prom,r.asp,r.deg,r.acc,r.tone,r.maj,r.type,d0(r.b)||'раждане',d0(r.e),r.age,d0(r.z),r.orb,r.orbT,r.top,r.cur,r.mark,plainTxt(r.txt)])];
+  const info=[['Larna Ephemerides – дирекционни преминавания'],['Карта',M.name],['Мярка',(DR_KINDS.find(k=>k[0]===M.kind)||['',M.kind])[1]],['Година на фокус',M.fY],['Орбис към дата',d0(M.fD)],['Обхват',$('dpXScope').selectedOptions[0].text],['Тема',M.theme||'без тема'],['Брой аспекти',L.length],['Създадено',d0(new Date())],[],['Орбис: отрицателен = сходящ (аспектът предстои), положителен = разходящ (минал е точката). Орбисът на действие е 1° = около 1 година преди и след точната дата.']];
+  const an=$('dpAn')?[...$('dpAn').querySelectorAll('p,h3,li,.dpacc>div')].filter(el=>!el.closest('.dpacc>div')||el.matches('.dpacc>div')).map(el=>[el.tagName==='H3'?el.innerText.toUpperCase():el.matches('li')?'• '+el.innerText.replace(/\s+/g,' ').trim():el.innerText.replace(/\s+/g,' ').trim()]):[];
+  await xlExport([{name:'Аспекти',rows,widths:[16,18,8,18,12,12,18,12,12,10,12,12,12,6,8,40,90]},{name:'Анализ '+M.fY,rows:[[$('dpAnHead')?$('dpAnHead').textContent:'Анализ'],...an],widths:[160]},{name:'Параметри',rows:info,widths:[22,60]}],`direkcii-${fileSafe(M.name)}-${sc.startsWith('year')?M.fY:'spisak'}`,st);
+}
+// общ експорт на таблица от сайта
+window.tableExport=(tb,st)=>tableExport(tb,st);
+async function tableExport(tb,st){
+  const sec=tb.closest('section[id^="tab-"]'), tab=sec&&document.querySelector(`[role="tab"][data-tab="${sec.id.slice(4)}"]`), panel=tb.closest('.panel,.hmcard'), h=panel&&panel.querySelector('h2,h3');
+  const rows=[...tb.querySelectorAll('tr')].filter(tr=>!tr.hidden&&!tr.classList.contains('ecdet')&&!tr.closest('[hidden]')).map(tr=>[...tr.children].map(c=>{ const t=c.innerText.replace(/\s*\n\s*/g,' · ').trim(); return /^[-−+]?\d+([.,]\d+)?$/.test(t)?+t.replace(',','.').replace('−','-'):t; }));
+  if(!rows.length) return; const w=rows[0].map((_,i)=>Math.min(60,Math.max(8,...rows.map(r=>String(r[i]==null?'':r[i]).length))));
+  const name=[tab?tab.textContent:'', h?h.textContent.split(' · ')[0]:''].filter(Boolean).join(' – ')||'tablica';
+  await xlExport([{name:(h?h.textContent:'Таблица').split(' · ')[0],rows,widths:w}],fileSafe(name),st);
+}
 function dpMinShow(on){ const b=$('dpMinT'); if(b) b.textContent=(on?'Скрий минорните аспекти':'Покажи и минорните аспекти')+b.textContent.replace(/^[^(]*/,' ');
   document.querySelectorAll('#dpTable tr.dprow.dpmin').forEach(tr=>{ tr.hidden=!on; const d=tr.nextElementSibling; if(!on&&d&&d.classList.contains('ecdet')) d.hidden=true; }); }
 // къщи, които един дирекционен фактор засяга (връх + управлявани домове)
@@ -14548,6 +14595,7 @@ function backupJson(){ return JSON.stringify({app:'ephemeris', version:1, profil
 section[id^="tab-"] .panel.fold>:not(.fh),section[id^="tab-"] .ntcard.fold>:not(.fh),section[id^="tab-"] .hmcard.fold>.hmbody>:not(.fh):not(.hmmotto){display:none!important}
 section[id^="tab-"] .panel.fold>.fh{margin-bottom:0}
 section[id^="tab-"] .hmcard.fold .hmmotto{margin-bottom:0}
+.xlbar{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:2px 0 4px}.xlbar .status{font-size:12px}.xlbtn{font:600 12px/1 var(--f-body,inherit);padding:6px 11px;border-radius:999px;border:1px solid color-mix(in srgb,#2e7d4f 45%,transparent);background:color-mix(in srgb,#2e7d4f 10%,var(--panel,#fff));color:var(--ink,#222);cursor:pointer}.xlbtn:hover{background:color-mix(in srgb,#2e7d4f 20%,var(--panel,#fff))}@media print{.xlbar{display:none!important}}
 #foldBar{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:900;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 #foldBar .fbrow{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 #foldBar button{font:600 13px/1 var(--f-body,inherit);padding:9px 13px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent,#7a6cf0) 40%,transparent);background:var(--panel,#fff);color:var(--ink,#222);box-shadow:0 6px 18px -8px rgba(0,0,0,.35);cursor:pointer}
@@ -14573,7 +14621,11 @@ section[id^="tab-"] .hmcard.fold .hmmotto{margin-bottom:0}
   const keyOf=(el,h)=>{ const sec=el.closest('section[id^="tab-"]'); return (sec?sec.id:'')+'|'+ttl(h).slice(0,90); };
   const curSec=()=>document.querySelector('section[id^="tab-"]:not([hidden])');
   let busy=false;
-  function scan(){ busy=false; document.querySelectorAll(SEL).forEach(el=>{ if(el.closest('.rpbody,.rpdoc')) return; const h=head(el); if(!h) return;
+  function xlBtns(){ document.querySelectorAll('section[id^="tab-"] table').forEach(tb=>{ if(tb.dataset.xl||tb.id==='dpTable'||tb.closest('.rpbody,.rpdoc')) return; if(tb.querySelectorAll('tr').length<3) return; tb.dataset.xl=1;
+      const host=tb.parentElement&&tb.parentElement.classList.contains('scroll')?tb.parentElement:tb, b=document.createElement('div'); b.className='xlbar';
+      b.innerHTML='<button type="button" class="xlbtn" title="Изтегли таблицата като Excel файл">Excel</button><span class="status"></span>'; host.parentElement.insertBefore(b,host);
+      b.querySelector('button').onclick=()=>{ if(typeof tableExport==='function') tableExport(tb,b.querySelector('.status')); }; }); }
+  function scan(){ try{ xlBtns(); }catch(e){} busy=false; document.querySelectorAll(SEL).forEach(el=>{ if(el.closest('.rpbody,.rpdoc')) return; const h=head(el); if(!h) return;
     if(!h.classList.contains('fh')){ h.classList.add('fh'); h.setAttribute('role','button'); h.tabIndex=0; h.title='Натиснете, за да свиете или разгънете'; }
     const k=keyOf(el,h); if(el.dataset.fk!==k){ el.dataset.fk=k; el.classList.toggle('fold',!!F[k]); } h.setAttribute('aria-expanded',el.classList.contains('fold')?'false':'true'); }); }
   const later=()=>{ if(!busy){ busy=true; requestAnimationFrame(scan); } };
